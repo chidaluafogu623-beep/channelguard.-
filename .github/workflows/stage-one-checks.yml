@@ -3,8 +3,6 @@ name: Stage 1 foundation checks
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [stage-1/foundation-stabilization]
 
 permissions:
   contents: write
