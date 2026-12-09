@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = "gemini-3.8-flash";
 
 function providerMessage(payload: unknown) {
   if (payload && typeof payload === "object" && "error" in payload) {
