@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
   const supabase = createServerClient(url, key, {
     cookieOptions: {
       name: "channelguard-auth",
-      lifetime: 60 * 60 * 24 * 365,
+      maxAge: 60 * 60 * 24 * 365,
       path: "/",
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
