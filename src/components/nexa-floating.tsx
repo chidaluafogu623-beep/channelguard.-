@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 
 function NexaIcon() {
   return <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    <path d="M24 3.5 28.7 18l15.8 6-15.8 6L24 44.5 19.3 30 3.5 24l15.8-6L24 3.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
-    <path d="m36.5 4 1.7 5.1 5.3 1.9-5.3 1.8-1.7 5.2-1.8-5.2-5.2-1.8 5.2-1.9L36.5 4Z" fill="currentColor"/>
-    <circle cx="10" cy="39" r="2" fill="currentColor"/>
+    <path d="M10 36V12L38 36V12" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="38" cy="12" r="4" fill="#D2F1E2"/><circle cx="10" cy="36" r="3" fill="#D2F1E2"/>
+    <path d="M17 29.8 24 23.8 31 17.8" stroke="#0b1513" strokeWidth="2.1" strokeLinecap="round"/>
   </svg>;
 }
 
