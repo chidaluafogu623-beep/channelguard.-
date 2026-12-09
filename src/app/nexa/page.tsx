@@ -25,8 +25,9 @@ export default async function NexaPage() {
     .select("id,role,content,created_at")
     .eq("business_id", business.id)
     .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: false })
     .limit(40);
+  messages?.reverse();
 
   return <main className="shell nexa-shell"><div className="container nexa-page-container">
     <header className="topbar nexa-page-topbar">
