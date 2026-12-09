@@ -42,16 +42,49 @@ export function DashboardExperience({ firstName, businessName, businessType, bus
 
     <section className="cg-business-strip"><div className="cg-business-icon">{businessName.slice(0,1).toUpperCase()}</div><div className="cg-business-meta"><small>ACTIVE BUSINESS</small><strong>{businessName}</strong><span>{businessType}{businessDescription ? " · " + businessDescription : ""}</span></div><span className="cg-plan-chip">FREE WORKSPACE</span><Link href="/settings" className="cg-quiet-link">Manage workspace <Icon name="arrow" size={12}/></Link></section>
 
-    <section className="cg-setup-card">
-      <div className="cg-setup-head"><div><span className="cg-overline">A FEW QUICK STEPS</span><h2>Get your workspace ready</h2><p>A little setup helps NEXA give you more useful insights.</p></div><strong>1 of 4 complete</strong></div>
-      <div className="cg-progress-track"><span style={{width:"25%"}}/></div>
-      <div className="cg-setup-list">
-        <div className="cg-setup-step is-done"><span className="cg-step-check"><Icon name="check" size={14}/></span><span>Create workspace</span><small>DONE</small></div>
-        <Link href="/settings" className="cg-setup-step"><span className="cg-step-empty"/><span>Connect a sales channel</span><Icon name="arrow" size={15}/></Link>
-        <Link href="/discover" className="cg-setup-step"><span className="cg-step-empty"/><span>Add your products and offers</span><Icon name="arrow" size={15}/></Link>
-        <Link href="/nexa?prompt=Run%20my%20growth%20assessment%20and%20help%20me%20establish%20a%20baseline." className="cg-setup-step"><span className="cg-step-empty"/><span>Run your growth assessment</span><Icon name="arrow" size={15}/></Link>
-      </div>
-    </section>
+    {(() => {
+      const setupSteps = [
+        { id: "workspace", label: "Create workspace", href: "/settings", done: true },
+        { id: "channel", label: "Connect a sales channel", href: "/settings", done: false },
+        { id: "products", label: "Add your products and offers", href: "/discover", done: false },
+        { id: "assessment", label: "Run your growth assessment", href: "/nexa?prompt=Run%20my%20growth%20assessment%20and%20help%20me%20establish%20a%20baseline.", done: false },
+      ];
+      const completedCount = setupSteps.filter((step) => step.done).length;
+      const progress = Math.round((completedCount / setupSteps.length) * 100);
+      return (
+        <section className="setup-card" aria-labelledby="workspace-setup-title">
+          <p className="eyebrow">A FEW QUICK STEPS</p>
+          <h2 className="setup-title" id="workspace-setup-title">Get your workspace ready</h2>
+          <p className="setup-sub">A little setup helps NEXA give you more useful insights.</p>
+          <div className="progress-row">
+            <span className="progress-label">{completedCount} of {setupSteps.length} complete</span>
+            <span className="progress-pct">{progress}%</span>
+          </div>
+          <div className="progress-track" role="progressbar" aria-label="Workspace setup progress" aria-valuemin={0} aria-valuemax={setupSteps.length} aria-valuenow={completedCount}>
+            <div className="progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <ul className="steps">
+            {setupSteps.map((step) => (
+              <li key={step.id}>
+                {step.done ? (
+                  <div className="step done">
+                    <span className="step-icon"><Icon name="check" size={16} /></span>
+                    <span className="step-label">{step.label}</span>
+                    <span className="pill-done">Done</span>
+                  </div>
+                ) : (
+                  <Link className="step" href={step.href}>
+                    <span className="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" /></svg></span>
+                    <span className="step-label">{step.label}</span>
+                    <span className="chev"><Icon name="arrow" size={17} /></span>
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })()}
 
     <section className="cg-section-heading"><div><h2>Your business, at a glance</h2><p>Your workspace is ready. Connect the tools you use to unlock live insights.</p></div><span className="cg-muted-tag">LIVE DATA WILL APPEAR HERE</span></section>
     <section className="cg-metric-grid">
