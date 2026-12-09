@@ -28,9 +28,7 @@ export async function POST(request: Request) {
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({error:"NEXA's AI connection is not configured on the server."},{status:503});
-  const configuredLimit = Number.parseInt(process.env.NEXA_DAILY_REQUEST_LIMIT || "25", 10);
-  const dailyLimit = Number.isFinite(configuredLimit) && configuredLimit > 0 ? Math.min(configuredLimit, 500) : 25;
-  const { data: quotaRows, error: quotaError } = await supabase.rpc("consume_nexa_daily_quota", { p_daily_limit: dailyLimit });
+  const { data: quotaRows, error: quotaError } = await supabase.rpc("consume_nexa_daily_quota");
   if (quotaError) {
     console.error("NEXA usage protection unavailable:", quotaError.message);
     return NextResponse.json({ error: "NEXA usage protection is temporarily unavailable. Please try again later." }, { status: 503 });
@@ -39,8 +37,8 @@ export async function POST(request: Request) {
   if (!quota?.allowed) {
     return NextResponse.json({
       error: "You've reached today's NEXA message limit. Your allowance resets at 00:00 UTC.",
-      requestsUsed: quota?.requests_used ?? dailyLimit,
-      requestsLimit: quota?.requests_limit ?? dailyLimit
+      requestsUsed: quota?.requests_used ?? 25,
+      requestsLimit: quota?.requests_limit ?? 25
     }, { status: 429 });
   }
   const prior:ChatMessage[]=(history??[]).reverse().map(item=>({role:item.role as ChatMessage["role"],content:item.content}));
