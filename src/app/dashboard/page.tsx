@@ -29,8 +29,8 @@ export default async function DashboardPage() {
   }
 
   const firstName =
-    (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim().split(/\\s+/)[0]) ||
-    (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim().split(/\\s+/)[0]) ||
+    (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim().split(/\s+/)[0]) ||
+    (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim().split(/\s+/)[0]) ||
     user.email?.split("@")[0] ||
     "there";
 
