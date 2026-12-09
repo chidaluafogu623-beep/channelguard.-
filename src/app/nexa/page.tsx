@@ -3,8 +3,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NexaChat } from "@/components/nexa-chat";
 
-function NexaBrand() {
-  return <span className="nexa-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3.5 28.7 18l15.8 6-15.8 6L24 44.5 19.3 30 3.5 24l15.8-6L24 3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m36.5 4 1.7 5.1 5.3 1.9-5.3 1.8-1.7 5.2-1.8-5.2-5.2-1.8 5.2-1.9L36.5 4Z" fill="currentColor"/></svg></span>;
+function NexaBrand({small=false}:{small?:boolean}) {
+  return <span className={small ? "nexa-brand-mark nexa-brand-mark-small" : "nexa-brand-mark"} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M10 36V12L38 36V12" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 29.8 24 23.8 31 17.8" stroke="#0b1513" strokeWidth="2.1" strokeLinecap="round"/><circle cx="38" cy="12" r="4" fill="#D2F1E2"/><circle cx="10" cy="36" r="3" fill="#D2F1E2"/></svg></span>;
 }
 
 export default async function NexaPage() {
@@ -35,12 +35,12 @@ export default async function NexaPage() {
     </header>
     <section className="nexa-page-hero">
       <div className="nexa-hero-copy">
-        <div className="nexa-hero-kicker"><NexaBrand/> <span>CHANNELGUARD INTELLIGENCE</span></div>
+        <div className="nexa-hero-kicker"><NexaBrand small/> <span>EXCLUSIVE AI WORKSPACE</span></div>
         <h1>Meet your unfair<br/><em>growth advantage.</em></h1>
         <p>NEXA is your private AI business partner — built to understand your business, challenge assumptions and turn complexity into clear next moves.</p>
       </div>
       <div className="nexa-hero-side">
-        <div className="nexa-orbit"><span className="orbit-core"><NexaBrand/></span><i className="orbit-dot orbit-dot-one"/><i className="orbit-dot orbit-dot-two"/><i className="orbit-dot orbit-dot-three"/></div>
+        <div className="nexa-hero-monogram"><NexaBrand/><span>N</span></div>
         <span className="nexa-hero-side-label">INTELLIGENCE THAT MOVES<br/>YOUR BUSINESS FORWARD</span>
       </div>
     </section>
