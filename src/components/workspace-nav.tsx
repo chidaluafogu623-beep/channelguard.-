@@ -41,7 +41,7 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
     {open && <button className="cg-scrim" aria-label="Close navigation" onClick={() => setOpen(false)}/>}
     <div className="cg-main">
       <header className="cg-topbar">
-        <div className="cg-top-left"><button className="cg-menu-trigger" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setOpen(!open); else setCollapsed(!collapsed); }} aria-label="Toggle navigation"><span>•••</span></button><button className="cg-collapse-trigger" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar">☷</button><span className="cg-breadcrumb">Workspace <span>/</span> {items.find(i => i.href === pathname)?.label || "Overview"}</span></div>
+        <div className="cg-top-left"><button className="cg-menu-trigger" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setOpen(!open); else setCollapsed(!collapsed); }} aria-label="Toggle navigation"><span>•••</span></button><button className="cg-collapse-trigger" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar">☷</button><span className="cg-breadcrumb">Workspace <span>/</span> {items.find(i => i.href === pathname)?.label || (pathname === "/settings" ? "Settings" : "Overview")}</span></div>
         <div className="cg-top-actions"><button className="cg-search-trigger" onClick={() => setOpen(true)}>⌕ <span>Quick find</span><kbd>⌘ K</kbd></button><button className="cg-icon-button" aria-label="Notifications">♧</button><span className="cg-top-avatar">{(email[0] || "U").toUpperCase()}</span></div>
       </header>
       <div className="cg-content">{children}</div>
