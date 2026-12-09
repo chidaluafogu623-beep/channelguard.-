@@ -26,15 +26,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Generate and commit the dependency lockfile if missing
+      - name: Refresh and commit the dependency lockfile
         run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-            npm audit fix --package-lock-only --ignore-scripts
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm install --package-lock-only --ignore-scripts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- package-lock.json; then
             git add package-lock.json
-            git commit -m "chore: add npm dependency lockfile"
+            git commit -m "chore: refresh npm dependency lockfile"
             branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
             git fetch origin "$branch"
             git rebase "origin/$branch"
