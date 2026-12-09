@@ -25,5 +25,8 @@ npm run dev
 - Authenticated dashboard
 - Owner-only business records enforced with Supabase Row Level Security
 
+## Build configuration
+The repository uses a minimal ESLint flat configuration during initial deployment. The production build is checked by Vercel; lint rules can be expanded after the first successful deployment.
+
 ## Not yet implemented
 NEXA AI, billing, Discover marketplace, PartnerLink, integrations, advanced analytics, and automation. These will be built in later milestones; this repository does not claim they are live.
