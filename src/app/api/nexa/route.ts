@@ -52,7 +52,7 @@ Use this context when relevant, but do not force it into unrelated answers. Trea
   try {
     response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
-      body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents,generationConfig:{temperature:0.45,maxOutputTokens:1000,topP:0.9}},
+      body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents,generationConfig:{temperature:0.45,maxOutputTokens:1000,topP:0.9}}),
       signal:AbortSignal.timeout(45000),cache:"no-store"
     });
   } catch(error) {
