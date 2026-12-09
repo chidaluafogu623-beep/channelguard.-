@@ -13,7 +13,6 @@ Copy `.env.example` to `.env.local` and provide:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL` (defaults in code to `gemini-2.5-flash` if omitted)
-- `NEXA_DAILY_REQUEST_LIMIT` (defaults to 25 requests per user per UTC day; configurable up to 500)
 
 Never commit service-role keys or other secrets.
 
