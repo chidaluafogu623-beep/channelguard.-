@@ -11,7 +11,7 @@ drop policy if exists "Users can read their NEXA usage" on public.nexa_daily_usa
 create policy "Users can read their NEXA usage" on public.nexa_daily_usage
   for select to authenticated using (auth.uid() = user_id);
 
-create or replace function public.consume_nexa_daily_quota(p_daily_limit integer default 25)
+create or replace function public.consume_nexa_daily_quota()
 returns table (allowed boolean, requests_used integer, requests_limit integer)
 language plpgsql
 security definer
@@ -19,7 +19,7 @@ set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
-  v_limit integer := greatest(coalesce(p_daily_limit, 25), 1);
+  v_limit integer := 25;
   v_requests integer;
 begin
   if v_user_id is null then
@@ -47,5 +47,5 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_nexa_daily_quota(integer) from public;
-grant execute on function public.consume_nexa_daily_quota(integer) to authenticated;
+revoke all on function public.consume_nexa_daily_quota() from public;
+grant execute on function public.consume_nexa_daily_quota() to authenticated;
