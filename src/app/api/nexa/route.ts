@@ -81,7 +81,13 @@ Description: ${business.description || "Not provided"}`;
     console.error("NEXA provider network error:",error);
     return NextResponse.json({error:"NEXA could not connect to the AI service. Please try again shortly."},{status:502});
   }
-  const raw=await response.text();let result:any;try{result=JSON.parse(raw)}catch{result=null}
+  type GeminiResponse = {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    error?: { message?: string; status?: string; code?: number };
+  };
+  const raw = await response.text();
+  let result: GeminiResponse | null;
+  try { result = JSON.parse(raw) as GeminiResponse; } catch { result = null; }
   if(!response.ok){
     const detail=providerMessage(result);console.error("NEXA provider error:",response.status,detail.status,detail.message);
     let guidance="The AI provider rejected the request. Check the server API key and model access.";
