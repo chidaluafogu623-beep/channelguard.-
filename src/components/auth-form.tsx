@@ -17,6 +17,12 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [message, setMessage] = useState("");
   const router = useRouter();
 
+  async function destination(supabase: ReturnType<typeof createClient>, userId: string) {
+    const { data, error } = await supabase.from("businesses").select("id").eq("owner_id", userId).limit(1).maybeSingle();
+    if (error) throw error;
+    return data ? "/dashboard" : "/onboarding";
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -24,14 +30,26 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     try {
       const supabase = createClient();
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
-        if (error) throw error;
-        if (data.session) router.push("/onboarding");
-        else setMessage("Check your email to confirm your account, then sign in.");
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
+        if (error) {
+          if (/already registered|already exists|user already/i.test(error.message)) {
+            setMessage("An account with this email already exists. Sign in instead.");
+            return;
+          }
+          throw error;
+        }
+        if (data.session && data.user) {
+          router.replace(await destination(supabase, data.user.id));
+          router.refresh();
+        } else {
+          setMessage("If this email is new, check your inbox to confirm your account. If you already registered, sign in instead.");
+        }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        router.push("/dashboard");
+        if (!data.user) throw new Error("Your account could not be verified. Please try again.");
+        const next = await destination(supabase, data.user.id);
+        router.replace(next);
         router.refresh();
       }
     } catch (error) {
