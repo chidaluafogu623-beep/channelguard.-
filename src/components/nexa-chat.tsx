@@ -75,7 +75,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
       {!messages.length && <div className="nexa-welcome">
         <div className="nexa-welcome-mark"><NexaMark /></div>
         <div className="nexa-eyebrow">YOUR BUSINESS. UNDERSTOOD.</div>
-        <h2>Let's make your next move<br/><span>your smartest one.</span></h2>
+        <h2>Let&apos;s make your next move<br/><span>your smartest one.</span></h2>
         <p>NEXA brings strategy, customer insight and practical growth thinking into one focused workspace. Start with a challenge or explore a direction below.</p>
         <div className="nexa-starter-grid">
           {starters.map((item) => <button key={item.title} className="nexa-starter" type="button" disabled={busy} onClick={() => void send(item.prompt)}>
