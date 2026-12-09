@@ -8,9 +8,7 @@ function BrandMark() { return <Link href="/" className="auth-logo"><svg viewBox=
 export default async function OnboardingPage() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  console.info("[CHANNELGUARD SETUP] session found", Boolean(user));
   if (authError || !user) redirect("/login");
-  console.info("[CHANNELGUARD SETUP] user id", user.id);
 
   const { data: workspace, error } = await supabase
     .from("businesses")
@@ -24,9 +22,7 @@ export default async function OnboardingPage() {
     console.error("[CHANNELGUARD SETUP] workspace lookup failed", error);
     throw new Error("Could not verify your existing workspace.");
   }
-  console.info("[CHANNELGUARD SETUP] workspace found", Boolean(workspace));
   if (workspace) {
-    console.info("[CHANNELGUARD SETUP] redirect target", "/dashboard");
     redirect("/dashboard");
   }
 
