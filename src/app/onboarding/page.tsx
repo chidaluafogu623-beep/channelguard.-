@@ -7,15 +7,33 @@ function BrandMark() { return <Link href="/" className="auth-logo"><svg viewBox=
 
 export default async function OnboardingPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const { data: business, error } = await supabase.from("businesses").select("id,onboarding_completed").eq("owner_id", user.id).order("created_at", { ascending: true }).limit(1).maybeSingle();
-  if (error) throw new Error("Could not check your existing workspace.");
-  if (business?.onboarding_completed) redirect("/dashboard");
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  console.info("[CHANNELGUARD SETUP] session found", Boolean(user));
+  if (authError || !user) redirect("/login");
+  console.info("[CHANNELGUARD SETUP] user id", user.id);
+
+  const { data: workspace, error } = await supabase
+    .from("businesses")
+    .select("id")
+    .eq("owner_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[CHANNELGUARD SETUP] workspace lookup failed", error);
+    throw new Error("Could not verify your existing workspace.");
+  }
+  console.info("[CHANNELGUARD SETUP] workspace found", Boolean(workspace));
+  if (workspace) {
+    console.info("[CHANNELGUARD SETUP] redirect target", "/dashboard");
+    redirect("/dashboard");
+  }
+
   return <main className="auth-page auth-setup-page">
     <div className="auth-page-brand"><BrandMark /></div>
     <section className="auth-card auth-setup-card">
-      <div className="auth-heading"><p className="auth-kicker">YOUR BUSINESS STARTS HERE</p><h1>{business ? "Update your workspace" : "Create your workspace"}</h1><p>Give NEXA the context it needs to understand your business.</p></div>
+      <div className="auth-heading"><p className="auth-kicker">YOUR BUSINESS STARTS HERE</p><h1>Create your workspace</h1><p>Give NEXA the context it needs to understand your business.</p></div>
       <OnboardingForm />
     </section>
     <Link href="/" className="auth-back-link">← Back to CHANNELGUARD</Link>
