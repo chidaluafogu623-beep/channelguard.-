@@ -1,0 +1,31 @@
+create extension if not exists pgcrypto;
+
+create table if not exists public.businesses (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  business_type text not null,
+  description text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists businesses_owner_id_idx on public.businesses(owner_id);
+alter table public.businesses enable row level security;
+
+drop policy if exists "Owners can read their businesses" on public.businesses;
+create policy "Owners can read their businesses" on public.businesses
+  for select to authenticated using (auth.uid() = owner_id);
+
+drop policy if exists "Owners can create their businesses" on public.businesses;
+create policy "Owners can create their businesses" on public.businesses
+  for insert to authenticated with check (auth.uid() = owner_id);
+
+drop policy if exists "Owners can update their businesses" on public.businesses;
+create policy "Owners can update their businesses" on public.businesses
+  for update to authenticated using (auth.uid() = owner_id)
+  with check (auth.uid() = owner_id);
+
+drop policy if exists "Owners can delete their businesses" on public.businesses;
+create policy "Owners can delete their businesses" on public.businesses
+  for delete to authenticated using (auth.uid() = owner_id);
