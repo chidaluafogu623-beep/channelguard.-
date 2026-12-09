@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 
@@ -46,6 +47,6 @@ export function SettingsForm({business,email}:{business:{id:string;name:string;b
         <button className="auth-submit" disabled={busy}>{busy?"Saving…":"Save changes"}</button>
       </form>
     </section>
-    <p className="cg-settings-note">Password changes are handled through <a href="/forgot-password">account recovery</a>. Connected services, billing and workspace membership controls will be added when those systems are implemented.</p>
+    <p className="cg-settings-note">Password changes are handled through <Link href="/forgot-password">account recovery</Link>. Connected services, billing and workspace membership controls will be added when those systems are implemented.</p>
   </div>;
 }
