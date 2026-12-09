@@ -8,28 +8,43 @@ export async function middleware(request: NextRequest) {
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
+    cookieOptions: {
+      name: "channelguard-auth",
+      lifetime: 60 * 60 * 24 * 365,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(
-        cookiesToSet: {
-          name: string;
-          value: string;
-          options?: Parameters<typeof response.cookies.set>[2];
-        }[],
-      ) {
-        cookiesToSet.forEach(({ name, value }) =>
-          request.cookies.set(name, value),
-        );
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          if (options) response.cookies.set(name, value, options);
-          else response.cookies.set(name, value);
-        });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
   });
 
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const pathname = request.nextUrl.pathname;
+  const authPage = pathname === "/login" || pathname === "/signup";
+  const onboardingPage = pathname === "/onboarding";
+
+  if (user && (authPage || onboardingPage)) {
+    const { data: business, error } = await supabase
+      .from("businesses")
+      .select("id,onboarding_completed")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (!error) {
+      const destination = business?.onboarding_completed ? "/dashboard" : "/onboarding";
+      return NextResponse.redirect(new URL(destination, request.url));
+    }
+  }
+
   return response;
 }
 
