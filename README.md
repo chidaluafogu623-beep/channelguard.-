@@ -13,6 +13,7 @@ Copy `.env.example` to `.env.local` and provide:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL` (defaults in code to `gemini-2.5-flash` if omitted)
+- `NEXA_DAILY_REQUEST_LIMIT` (defaults to 25 requests per user per UTC day; configurable up to 500)
 
 Never commit service-role keys or other secrets.
 
@@ -39,13 +40,16 @@ npm run dev
 - Public landing page
 - Email/password sign-up and login
 - Email confirmation callback
-- Business onboarding
+- Password reset request and password update flow
+- Business onboarding and editable workspace settings
 - Authenticated dashboard
 - Owner-scoped business records enforced with Supabase Row Level Security
 - NEXA chat backed by a server-side Gemini request
+- Per-user daily NEXA usage enforcement through a database RPC
+- Responsive mobile navigation with direct links to the core workspace sections
 
 ## Not yet production-ready
-Password recovery, account deletion and data export, complete legal policies, billing, usage entitlements, structured Business Brain, full analytics, campaign execution, marketplace workflows, and automation integrations are not yet complete. Do not advertise these as available until implemented and verified.
+Account deletion and data export, final legal approval, billing and plan-based usage entitlements, structured Business Brain, full analytics, campaign execution, marketplace workflows, and automation integrations are not yet complete. The Terms and Privacy pages are clearly marked drafts until the operator supplies verified legal identity, jurisdiction, contact, retention and processor details and approves the final wording. Do not advertise these as available until implemented and verified.
 
 ## Validation
-Run `npm run build` and `npm run lint` before deployment. A successful build and live Supabase behaviour must be verified in the actual project environment; repository edits alone do not establish that validation has passed.
+The Stage 1 GitHub Actions workflow runs dependency audit, lint and production build checks on the pull request. Apply the ordered Supabase migrations before deploying. A successful CI build does not prove the live Supabase project, OAuth providers, email templates, redirect allowlist, or Vercel deployment settings are correct; those must be verified in the actual project environment.
