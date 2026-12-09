@@ -8,23 +8,20 @@ export async function createClient() {
   if (!url || !key) throw new Error("Supabase environment variables are missing.");
 
   return createServerClient(url, key, {
+    cookieOptions: {
+      name: "channelguard-auth",
+      lifetime: 60 * 60 * 24 * 365,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(
-        cookiesToSet: {
-          name: string;
-          value: string;
-          options: Parameters<typeof cookieStore.set>[2];
-        }[],
-      ) {
+      getAll() { return cookieStore.getAll(); },
+      setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Server Components cannot write cookies; middleware refreshes sessions.
+          // Middleware persists refreshed auth cookies on requests rendered by Server Components.
         }
       },
     },
