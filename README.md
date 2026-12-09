@@ -32,9 +32,21 @@ The older top-level SQL files are retained as historical snapshots. The ordered 
 
 ## Run locally
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+
+## Deployment (Vercel)
+- Import the GitHub repository into the existing Vercel project and keep the project root at the repository root.
+- Use the Next.js framework preset. `vercel.json` pins the install command to `npm ci` and the build command to `npm run build`.
+- Use Node.js 20.x or newer supported by the deployed Next.js release.
+- Add all variables from `.env.example` to the Vercel Production environment; add matching Preview values if preview deployments should connect to a test Supabase project.
+- Apply all five ordered Supabase migrations before deploying the NEXA usage-limit code.
+- In Supabase Authentication URL Configuration, set the production Site URL and add the exact production and preview `/auth/callback` URLs to the redirect allowlist.
+- If Google sign-in is enabled, configure the Google OAuth provider and its Supabase callback URL in the provider console.
+- After deployment, test signup, email confirmation, login, password recovery, workspace creation, settings save, sign-out, and a NEXA request using a real test account.
+
+The previously reported Vercel failure was classified as `build-rate-limit`, which is a hosting-platform limit rather than a source-code compiler error. GitHub Actions now runs independent dependency, lint, and production-build checks; it cannot clear Vercel's own build quota or change Vercel project settings.
 
 ## Current foundation
 - Public landing page
