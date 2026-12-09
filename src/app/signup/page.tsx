@@ -1,0 +1,2 @@
+import { AuthForm } from "@/components/auth-form";
+export default function SignupPage() { return <main className="container" style={{padding:"70px 0",maxWidth:480}}><a className="brand" href="/">CHANNEL<span style={{color:"var(--cyan)"}}>GUARD</span></a><h1 style={{marginTop:36}}>Create your account</h1><p className="muted">Start with one business workspace. You can expand later.</p><AuthForm mode="signup" /></main>; }
