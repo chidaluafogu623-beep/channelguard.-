@@ -15,6 +15,8 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/login?message=confirmation_failed", origin));
   }
 
+  if (safeNext) return NextResponse.redirect(new URL(safeNext, origin));
+
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
     console.error("[CHANNELGUARD AUTH] callback session missing", userError);
