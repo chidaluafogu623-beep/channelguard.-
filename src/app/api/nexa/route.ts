@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 type ChatMessage = { role: "user" | "assistant"; content: string };
-const MODEL = "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
 
 function providerMessage(payload: unknown) {
   if (payload && typeof payload === "object" && "error" in payload) {
@@ -47,7 +47,7 @@ Business: ${business.name}
 Type: ${business.business_type}
 Description: ${business.description||"Not provided"}
 
-Use this context when relevant, but do not force it into unrelated answers. Treat it as verified workspace information. If details are missing, give the best useful answer possible and ask one focused question only when necessary.`;
+Use this context when relevant, but do not force it into unrelated answers. Treat workspace details as user-provided information, not independently verified facts. Do not present estimates or assumptions as verified. If details are missing, give the best useful answer possible and ask one focused question only when necessary.`;
   let response:Response;
   try {
     response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
