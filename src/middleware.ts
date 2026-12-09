@@ -41,18 +41,15 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/automation") ||
     pathname.startsWith("/settings");
 
-  console.info("[CHANNELGUARD GUARD] session found", Boolean(user), "path", pathname);
   if (authError) console.error("[CHANNELGUARD GUARD] session resolution error", authError);
 
   if (!user) {
     if (isProtectedPage || isSetupPage) {
-      console.info("[CHANNELGUARD GUARD] redirect target", "/login");
       return NextResponse.redirect(new URL("/login", request.url));
     }
     return response;
   }
 
-  console.info("[CHANNELGUARD GUARD] user id", user.id);
   if (!isAuthPage && !isSetupPage && !isProtectedPage) return response;
 
   const { data: workspace, error: workspaceError } = await supabase
@@ -69,9 +66,7 @@ export async function middleware(request: NextRequest) {
     return new NextResponse("We couldn't verify your workspace. Refresh and try again.", { status: 503 });
   }
 
-  console.info("[CHANNELGUARD GUARD] workspace found", Boolean(workspace));
   const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD GUARD] redirect target", destination);
 
   if (isAuthPage || isSetupPage) {
     if ((workspace && (isAuthPage || isSetupPage)) || (!workspace && isAuthPage)) {
