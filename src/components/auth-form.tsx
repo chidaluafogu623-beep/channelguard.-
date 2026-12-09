@@ -10,8 +10,6 @@ function GoogleMark() {
 }
 
 async function resolveDestination(supabase: ReturnType<typeof createClient>, userId: string) {
-  console.info("[CHANNELGUARD AUTH] session found", true);
-  console.info("[CHANNELGUARD AUTH] user id", userId);
   const { data: workspace, error } = await supabase
     .from("businesses")
     .select("id")
@@ -24,9 +22,7 @@ async function resolveDestination(supabase: ReturnType<typeof createClient>, use
     console.error("[CHANNELGUARD AUTH] workspace lookup failed", error);
     throw new Error("We couldn't verify your workspace. Please try again.");
   }
-  console.info("[CHANNELGUARD AUTH] workspace found", Boolean(workspace));
   const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD AUTH] redirect target", destination);
   return destination;
 }
 
