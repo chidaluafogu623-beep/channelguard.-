@@ -30,7 +30,7 @@ export default async function NexaPage() {
 
   return <main className="shell nexa-shell"><div className="container nexa-page-container">
     <header className="topbar nexa-page-topbar">
-      <Link href="/dashboard" className="brand">CHANNEL<span>GUARD</span></Link>
+      <Link href="/dashboard" className="brand cg-nexa-brand"><span className="cg-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2.5 25.2 14.8 37.5 20l-12.3 5.2L20 37.5l-5.2-12.3L2.5 20l12.3-5.2L20 2.5Z" stroke="currentColor" strokeWidth="1.8"/><path d="M20 11.5 23.4 16.6 28.5 20l-5.1 3.4L20 28.5l-3.4-5.1L11.5 20l5.1-3.4L20 11.5Z" fill="currentColor"/></svg></span>CHANNEL<span>GUARD</span></Link>
       <div className="nexa-topbar-right"><span className="nexa-topbar-status"><i/> AI WORKSPACE</span><Link href="/dashboard" className="nexa-back-link">← Command Centre</Link></div>
     </header>
     <section className="nexa-page-hero">
