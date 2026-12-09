@@ -22,6 +22,7 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 1. `001_initial_schema.sql`
 2. `002_nexa_messages.sql`
 3. `003_onboarding_completion.sql`
+4. `004_allow_multiple_workspaces.sql`
 
 These migrations preserve multiple workspaces per account; do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
