@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 type Props = { businessId: string; businessName: string; initialMessages: Message[] };
@@ -31,6 +31,11 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prompt = new URLSearchParams(window.location.search).get("prompt");
+    if (prompt) setDraft(prompt);
+  }, []);
 
   async function send(text = draft) {
     const content = text.trim();
