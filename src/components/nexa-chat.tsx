@@ -1,15 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 type Props = { businessId: string; businessName: string; initialMessages: Message[] };
+
+function NexaMark({ small = false }: { small?: boolean }) {
+  return <span className={small ? "nexa-mark nexa-mark-small" : "nexa-mark"} aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none">
+      <path d="M24 3.5 28.7 18l15.8 6-15.8 6L24 44.5 19.3 30 3.5 24l15.8-6L24 3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+      <path d="m36.5 4 1.7 5.1 5.3 1.9-5.3 1.8-1.7 5.2-1.8-5.2-5.2-1.8 5.2-1.9L36.5 4Z" fill="currentColor"/>
+      <circle cx="10" cy="39" r="2" fill="currentColor"/>
+    </svg>
+  </span>;
+}
+
+function SendIcon() {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m10.1 13.9 4.8-4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+}
+
+const starters = [
+  { icon: "↗", title: "Find my growth opportunities", prompt: "Analyse my business and identify the three highest-impact growth opportunities. Explain why each matters and what I should do first." },
+  { icon: "◎", title: "Understand my customers", prompt: "Help me define my best-fit customers, what they need, what stops them buying, and how to reach them." },
+  { icon: "✳", title: "Strengthen my offer", prompt: "Review my product or service positioning. Help me make the offer clearer, more compelling, and easier to buy." },
+];
 
 export function NexaChat({ businessId, businessName, initialMessages }: Props) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   async function send(text = draft) {
     const content = text.trim();
@@ -18,6 +39,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
     setError("");
     setMessages((current) => [...current, { id: crypto.randomUUID(), role: "user", content }]);
     setBusy(true);
+    window.setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 40);
     try {
       const response = await fetch("/api/nexa", {
         method: "POST",
@@ -27,6 +49,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "NEXA couldn't respond.");
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: data.answer }]);
+      window.setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 80);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -34,28 +57,44 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
     }
   }
 
-  return <section className="panel" style={{padding:16}}>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",padding:"4px 4px 16px",borderBottom:"1px solid var(--line)"}}>
-      <div><strong>NEXA</strong><div className="muted" style={{fontSize:12}}>Workspace: {businessName}</div></div>
-      <span style={{fontSize:12,color:"var(--cyan)"}}>BUSINESS ASSISTANT</span>
+  return <section className="nexa-workspace">
+    <div className="nexa-chat-top">
+      <div className="nexa-identity">
+        <NexaMark small />
+        <div><strong>NEXA</strong><span>BUSINESS INTELLIGENCE</span></div>
+      </div>
+      <div className="nexa-context"><i /> CONNECTED TO <b>{businessName}</b></div>
     </div>
-    <div aria-live="polite" style={{minHeight:300,maxHeight:520,overflowY:"auto",padding:"18px 4px",display:"flex",flexDirection:"column",gap:12}}>
-      {!messages.length && <div style={{maxWidth:620,padding:"14px 16px",background:"#17263a",borderRadius:14}}>
-        <strong>I'm NEXA.</strong>
-        <p style={{lineHeight:1.6,marginBottom:8}}>I can help you understand your business, identify growth opportunities, improve your offer, and plan practical next steps.</p>
-        <p className="muted" style={{fontSize:13,margin:0}}>Start by telling me what you want to improve in {businessName}.</p>
+
+    <div className="nexa-conversation" ref={scrollRef} aria-live="polite">
+      {!messages.length && <div className="nexa-welcome">
+        <div className="nexa-welcome-mark"><NexaMark /></div>
+        <div className="nexa-eyebrow">YOUR BUSINESS. UNDERSTOOD.</div>
+        <h2>Let's make your next move<br/><span>your smartest one.</span></h2>
+        <p>NEXA brings strategy, customer insight and practical growth thinking into one focused workspace. Start with a challenge or explore a direction below.</p>
+        <div className="nexa-starter-grid">
+          {starters.map((item) => <button key={item.title} className="nexa-starter" type="button" disabled={busy} onClick={() => void send(item.prompt)}>
+            <span className="nexa-starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="nexa-starter-arrow">↗</span>
+          </button>)}
+        </div>
       </div>}
-      {messages.map((message) => <div key={message.id} style={{alignSelf:message.role==="user"?"flex-end":"flex-start",maxWidth:"min(90%,700px)",padding:"12px 15px",borderRadius:14,background:message.role==="user"?"#17465a":"#17263a",lineHeight:1.65,whiteSpace:"pre-wrap"}}>{message.content}</div>)}
-      {busy && <div className="muted" style={{fontSize:13}}>NEXA is thinking…</div>}
+      {messages.map((message) => <article key={message.id} className={message.role === "user" ? "nexa-message nexa-message-user" : "nexa-message nexa-message-ai"}>
+        {message.role === "assistant" && <div className="nexa-message-avatar"><NexaMark small /></div>}
+        <div className="nexa-message-body">
+          <div className="nexa-message-label">{message.role === "assistant" ? "NEXA" : "YOU"}</div>
+          <div className="nexa-message-content">{message.content}</div>
+        </div>
+      </article>)}
+      {busy && <div className="nexa-thinking"><NexaMark small/><span>NEXA is thinking through your request</span><i/><i/><i/></div>}
     </div>
-    {error && <p role="alert" style={{color:"#ffb4a8",fontSize:13}}>{error}</p>}
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",padding:"4px 0 14px"}}>
-      {["Review my business and find its biggest opportunity","Help me attract my first customers","Improve my product or service offer"].map((item)=><button key={item} type="button" className="btn" style={{fontSize:12,padding:"8px 10px"}} disabled={busy} onClick={()=>send(item)}>{item}</button>)}
+
+    <div className="nexa-composer-wrap">
+      {error && <div className="nexa-error" role="alert"><strong>Connection issue</strong><span>{error}</span></div>}
+      <form className="nexa-composer" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+        <textarea rows={2} maxLength={4000} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder="Ask NEXA anything about your business…" aria-label="Message NEXA" />
+        <button className="nexa-send" disabled={busy || !draft.trim()} type="submit" aria-label="Send message"><SendIcon /></button>
+      </form>
+      <div className="nexa-composer-foot"><span>↵ Send · Shift + ↵ New line</span><span>AI-GENERATED INSIGHTS · VERIFY IMPORTANT DECISIONS</span></div>
     </div>
-    <form onSubmit={(event)=>{event.preventDefault();void send();}} style={{display:"flex",gap:10,alignItems:"flex-end"}}>
-      <textarea className="input" rows={2} maxLength={4000} value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder="Ask NEXA about your business…" aria-label="Message NEXA" style={{resize:"vertical",minHeight:52}} />
-      <button className="btn primary" disabled={busy||!draft.trim()} type="submit">{busy?"…":"Send"}</button>
-    </form>
-    <p className="muted" style={{fontSize:11,marginBottom:0}}>NEXA's suggestions are AI-generated. Verify important business decisions and figures.</p>
   </section>;
 }
