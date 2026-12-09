@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: stage-one-${{ github.event.pull_request.number || github.ref }}
@@ -25,20 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Refresh and commit the dependency lockfile
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- package-lock.json; then
-            git add package-lock.json
-            git commit -m "chore: refresh npm dependency lockfile"
-            branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
-            git fetch origin "$branch"
-            git rebase "origin/$branch"
-            git push origin "HEAD:$branch"
-          fi
 
       - name: Install locked dependencies
         run: npm ci
