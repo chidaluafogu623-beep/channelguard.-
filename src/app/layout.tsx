@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./dashboard-setup.css";
 import { NexaFloating } from "@/components/nexa-floating";
 
 export const metadata: Metadata = {
