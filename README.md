@@ -1,15 +1,31 @@
 # CHANNELGUARD — Foundation
 
-The first foundation release: public landing page, Supabase authentication, business onboarding, and a private business dashboard.
+ChannelGuard is being built as a business growth and operations workspace. This repository currently contains the application foundation, Supabase authentication, business onboarding, a private dashboard, and the first NEXA chat implementation. Other product capabilities remain in development until their workflows are implemented and tested.
 
 ## Requirements
 - Node.js 20.9+
 - Supabase project
+- Gemini API key for NEXA
 
-## Supabase setup
-1. Run `supabase/schema.sql` in the Supabase SQL Editor.
-2. Set the Supabase Site URL and add `/auth/callback` as a redirect URL.
-3. Copy `.env.example` to `.env.local` and add the project URL and publishable key. Never commit service-role keys or other secrets.
+## Environment
+Copy `.env.example` to `.env.local` and provide:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL` (defaults in code to `gemini-2.5-flash` if omitted)
+
+Never commit service-role keys or other secrets.
+
+## Database setup
+For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in numeric order:
+
+1. `001_initial_schema.sql`
+2. `002_nexa_messages.sql`
+3. `003_onboarding_completion.sql`
+
+These migrations preserve multiple workspaces per account; do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
+
+The older top-level SQL files are retained as historical snapshots. The ordered migrations are the canonical setup path for new environments.
 
 ## Run locally
 ```bash
@@ -17,16 +33,17 @@ npm install
 npm run dev
 ```
 
-## Included in this milestone
-- Landing page
+## Current foundation
+- Public landing page
 - Email/password sign-up and login
 - Email confirmation callback
 - Business onboarding
 - Authenticated dashboard
-- Owner-only business records enforced with Supabase Row Level Security
+- Owner-scoped business records enforced with Supabase Row Level Security
+- NEXA chat backed by a server-side Gemini request
 
-## Build configuration
-The repository uses a minimal ESLint flat configuration during initial deployment. The production build is checked by Vercel; lint rules can be expanded after the first successful deployment.
+## Not yet production-ready
+Password recovery, account deletion and data export, complete legal policies, billing, usage entitlements, structured Business Brain, full analytics, campaign execution, marketplace workflows, and automation integrations are not yet complete. Do not advertise these as available until implemented and verified.
 
-## Not yet implemented
-NEXA AI, billing, Discover marketplace, PartnerLink, integrations, advanced analytics, and automation. These will be built in later milestones; this repository does not claim they are live.
+## Validation
+Run `npm run build` and `npm run lint` before deployment. A successful build and live Supabase behaviour must be verified in the actual project environment; repository edits alone do not establish that validation has passed.
