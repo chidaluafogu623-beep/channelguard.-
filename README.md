@@ -22,9 +22,9 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 1. `001_initial_schema.sql`
 2. `002_nexa_messages.sql`
 3. `003_onboarding_completion.sql`
-4. `004_allow_multiple_workspaces.sql`
+4. `004_allow_multiple_workspaces.sql` (compatibility guard; intentionally preserves the current one-workspace constraint until the workspace selector and membership model are implemented)
 
-These migrations preserve multiple workspaces per account; do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
+The current app still assumes one active workspace per account. Migration 004 deliberately preserves the existing unique-owner constraint; multi-workspace support must ship with workspace selection, membership, and matching RLS policies. Do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
 The older top-level SQL files are retained as historical snapshots. The ordered migrations are the canonical setup path for new environments.
 
