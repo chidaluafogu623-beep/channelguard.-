@@ -3,6 +3,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NexaChat } from "@/components/nexa-chat";
 
+function NexaBrand() {
+  return <span className="nexa-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3.5 28.7 18l15.8 6-15.8 6L24 44.5 19.3 30 3.5 24l15.8-6L24 3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m36.5 4 1.7 5.1 5.3 1.9-5.3 1.8-1.7 5.2-1.8-5.2-5.2-1.8 5.2-1.9L36.5 4Z" fill="currentColor"/></svg></span>;
+}
+
 export default async function NexaPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -24,13 +28,28 @@ export default async function NexaPage() {
     .order("created_at", { ascending: true })
     .limit(40);
 
-  return <main className="shell"><div className="container">
-    <header className="topbar"><Link href="/dashboard" className="brand">CHANNEL<span>GUARD</span></Link><Link href="/dashboard" className="muted">← Command Centre</Link></header>
-    <section style={{padding:"34px 0 20px"}}>
-      <p style={{color:"var(--cyan)",fontWeight:700,letterSpacing:".14em"}}>PERSONAL BUSINESS AI</p>
-      <h1 style={{fontSize:40,margin:"8px 0"}}>Meet NEXA.</h1>
-      <p className="muted">Your business-aware AI operator for {business.name}.</p>
+  return <main className="shell nexa-shell"><div className="container nexa-page-container">
+    <header className="topbar nexa-page-topbar">
+      <Link href="/dashboard" className="brand">CHANNEL<span>GUARD</span></Link>
+      <div className="nexa-topbar-right"><span className="nexa-topbar-status"><i/> AI WORKSPACE</span><Link href="/dashboard" className="nexa-back-link">← Command Centre</Link></div>
+    </header>
+    <section className="nexa-page-hero">
+      <div className="nexa-hero-copy">
+        <div className="nexa-hero-kicker"><NexaBrand/> <span>CHANNELGUARD INTELLIGENCE</span></div>
+        <h1>Meet your unfair<br/><em>growth advantage.</em></h1>
+        <p>NEXA is your private AI business partner — built to understand your business, challenge assumptions and turn complexity into clear next moves.</p>
+      </div>
+      <div className="nexa-hero-side">
+        <div className="nexa-orbit"><span className="orbit-core"><NexaBrand/></span><i className="orbit-dot orbit-dot-one"/><i className="orbit-dot orbit-dot-two"/><i className="orbit-dot orbit-dot-three"/></div>
+        <span className="nexa-hero-side-label">INTELLIGENCE THAT MOVES<br/>YOUR BUSINESS FORWARD</span>
+      </div>
     </section>
+    <div className="nexa-capabilities">
+      <div><span>01</span><strong>Understand</strong><small>Business-aware context</small></div>
+      <div><span>02</span><strong>Diagnose</strong><small>Find the real bottleneck</small></div>
+      <div><span>03</span><strong>Advance</strong><small>Turn insight into action</small></div>
+    </div>
     <NexaChat businessId={business.id} businessName={business.name} initialMessages={messages ?? []} />
+    <footer className="nexa-page-footer"><span>CHANNELGUARD / NEXA</span><span>PRIVATE WORKSPACE · {business.name.toUpperCase()}</span></footer>
   </div></main>;
 }
