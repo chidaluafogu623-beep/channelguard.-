@@ -26,6 +26,8 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 5. `005_nexa_daily_usage_limit.sql`
 6. `006_secure_nexa_quota_rpc.sql`
 7. `007_enforce_current_workspace_contract.sql`
+8. `008_harden_rls_and_rpc_privileges.sql` (restricts the quota RPC to authenticated users and optimizes owner-scoped RLS policies)
+9. `009_restore_business_defaults_and_updated_at.sql` (keeps existing onboarding values while defaulting new workspaces to incomplete and restoring automatic `updated_at` updates)
 
 The current app still assumes one active workspace per account. Migration 004 deliberately preserves the existing unique-owner constraint; multi-workspace support must ship with workspace selection, membership, and matching RLS policies. Do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
@@ -42,7 +44,7 @@ npm run dev
 - Use the Next.js framework preset. `vercel.json` pins the install command to `npm ci` and the build command to `npm run build`.
 - Use Node.js 20.x or newer supported by the deployed Next.js release.
 - Add all variables from `.env.example` to the Vercel Production environment; add matching Preview values if preview deployments should connect to a test Supabase project.
-- Apply all seven ordered Supabase migrations before deploying the NEXA usage-limit code.
+- Apply all nine ordered Supabase migrations before deploying the NEXA usage-limit code.
 - In Supabase Authentication URL Configuration, set the production Site URL and add the exact production and preview `/auth/callback` URLs to the redirect allowlist.
 - If Google sign-in is enabled, configure the Google OAuth provider and its Supabase callback URL in the provider console.
 - After deployment, test signup, email confirmation, login, password recovery, workspace creation, settings save, sign-out, and a NEXA request using a real test account.
