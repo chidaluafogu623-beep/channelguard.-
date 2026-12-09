@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: stage-one-${{ github.ref }}
+  group: stage-one-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,15 +30,22 @@ jobs:
         run: |
           if [ ! -f package-lock.json ]; then
             npm install --package-lock-only --ignore-scripts
+            npm audit fix --package-lock-only --ignore-scripts
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore: add npm dependency lockfile"
-            git push
+            branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            git fetch origin "$branch"
+            git rebase "origin/$branch"
+            git push origin "HEAD:$branch"
           fi
 
       - name: Install locked dependencies
         run: npm ci
+
+      - name: Check dependency advisories
+        run: npm audit --audit-level=high
 
       - name: Run lint
         run: npm run lint
@@ -50,3 +57,4 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: stage-one-build-placeholder
           GEMINI_API_KEY: stage-one-build-placeholder
           GEMINI_MODEL: gemini-2.5-flash
+          NEXA_DAILY_REQUEST_LIMIT: 25
