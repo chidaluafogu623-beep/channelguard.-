@@ -119,8 +119,8 @@ h1,h2,h3,.brand{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spac
 .nexa-error{max-width:850px;margin:0 auto 10px;padding:10px 12px;border:1px solid rgba(216,133,117,.25);border-radius:8px;background:rgba(102,43,37,.15);display:flex;gap:9px;font-size:10px;color:#e2b1a7}
 .nexa-error strong{font-weight:700}
 .nexa-page-footer{display:flex;justify-content:space-between;padding:15px 0 19px;color:#627568;font-size:7px;letter-spacing:.14em}
-.nexa-floating-icon{background:linear-gradient(145deg,#b9e4cc,#6b9d82)!important;color:#10221a!important}
-.nexa-floating-icon svg{width:24px;height:24px}
+.nexa-floating-icon{background:radial-gradient(circle at 35% 28%,#baffc5 0%,#4bdb79 38%,#138a4a)!important;color:#c8ffd0!important;border:1px solid rgba(157,255,177,.72)!important;box-shadow:0 0 9px rgba(72,255,122,.75),0 0 22px rgba(45,238,105,.48),0 0 38px rgba(45,238,105,.2),inset 0 0 12px rgba(224,255,230,.35)!important}
+.nexa-floating-icon svg{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(218,255,224,.9))}
 @media(max-width:760px){.nexa-page-container{width:calc(100% - 28px)}.nexa-page-topbar{height:60px;min-height:60px}.nexa-topbar-status{display:none}.nexa-topbar-right{gap:8px}.nexa-page-hero{padding:27px 0 20px}.nexa-hero-side{display:none}.nexa-hero-copy h1{font-size:35px}.nexa-capabilities>div{padding:11px 7px;grid-template-columns:20px 1fr;column-gap:5px}.nexa-capabilities>div:first-child{padding-left:0}.nexa-capabilities strong{font-size:9px}.nexa-capabilities small{font-size:8px}.nexa-workspace{min-height:500px;border-radius:11px}.nexa-chat-top{padding:0 12px}.nexa-context{font-size:7px;gap:4px}.nexa-context b{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nexa-conversation{padding:22px 13px;max-height:none}.nexa-welcome{margin-top:5px}.nexa-welcome h2{font-size:29px}.nexa-starter-grid{grid-template-columns:1fr;gap:7px}.nexa-starter{min-height:58px;padding:10px 12px 10px 38px;justify-content:center}.nexa-starter-icon{position:absolute;left:13px;top:19px}.nexa-composer-wrap{padding:0 12px 13px}.nexa-composer-foot{font-size:6px}.nexa-page-footer{font-size:6px;gap:10px}.nexa-message-content{font-size:11px}}
 
 
@@ -209,42 +209,3 @@ h1,h2,h3,.brand{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spac
  .nexa-message-ai .nexa-message-content{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.nexa-mark,.nexa-brand-mark{animation:none}}
-
-
-/* Public landing NEXA feature and floating chat launcher */
-.home-feature{position:relative;min-height:190px;padding:24px!important;overflow:hidden}
-.home-feature-nexa{border-color:rgba(75,220,112,.3)!important;background:radial-gradient(circle at 90% 10%,rgba(54,220,101,.12),transparent 42%),linear-gradient(145deg,#102219,#0d1712)!important}
-.home-nexa-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;color:#d6ffe0;background:radial-gradient(circle at 35% 25%,#baffc5,#45d977 48%,#11783c);border:1px solid rgba(151,255,174,.7);box-shadow:0 0 10px #45e87999,0 0 28px #28c95c55,inset 0 0 12px #e4ffe955;margin-bottom:16px}
-.home-nexa-icon svg{width:29px;height:29px;filter:drop-shadow(0 0 4px #e0ffe6)}
-.home-feature-nexa h2{color:#c9f5d4}
-.home-nexa-link{display:inline-flex;align-items:center;gap:18px;margin-top:12px;color:#8ef0a6;font-size:12px;font-weight:750}
-.home-nexa-link span{font-size:16px}
-.nexa-floating{
- position:fixed!important;right:24px!important;bottom:24px!important;z-index:90!important;
- display:flex!important;align-items:center!important;gap:12px!important;
- min-width:226px;padding:12px 15px 12px 12px!important;
- border:1px solid rgba(115,238,145,.42)!important;border-radius:18px!important;
- background:linear-gradient(135deg,rgba(17,39,24,.97),rgba(8,23,14,.98))!important;
- box-shadow:0 12px 36px rgba(0,0,0,.35),0 0 24px rgba(52,219,94,.16)!important;
- color:#e9ffed!important;text-decoration:none!important;backdrop-filter:blur(18px);
- transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
-}
-.nexa-floating:hover{transform:translateY(-3px)!important;border-color:rgba(133,255,158,.8)!important;box-shadow:0 15px 42px #0007,0 0 30px #38dc7040!important}
-.nexa-floating-icon{
- width:44px!important;height:44px!important;flex:0 0 44px!important;
- display:grid!important;place-items:center!important;border-radius:14px!important;
- color:#e0ffe7!important;background:radial-gradient(circle at 35% 25%,#baffc5,#45d977 48%,#11783c)!important;
- border:1px solid rgba(151,255,174,.75)!important;
- box-shadow:0 0 10px #45e87999,0 0 24px #28c95c66,inset 0 0 12px #e4ffe955!important;
-}
-.nexa-floating-icon svg{width:26px!important;height:26px!important;filter:drop-shadow(0 0 4px #e0ffe6)}
-.nexa-floating-copy{display:flex!important;flex:1;flex-direction:column!important;gap:4px!important;min-width:0}
-.nexa-floating-copy strong{font-size:12px!important;font-weight:750!important;letter-spacing:.01em;color:#e5ffea!important}
-.nexa-floating-copy small{font-size:10px!important;color:#91b99a!important}
-.nexa-floating-arrow{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:#55db7a1c;color:#91f5a8!important;font-size:15px}
-@media(max-width:600px){
- .nexa-floating{right:14px!important;bottom:14px!important;min-width:0;padding:9px 11px 9px 9px!important;gap:9px!important;border-radius:15px!important}
- .nexa-floating-icon{width:39px!important;height:39px!important;flex-basis:39px!important;border-radius:12px!important}
- .nexa-floating-copy strong{font-size:11px!important}.nexa-floating-copy small{font-size:9px!important}
- .nexa-floating-arrow{width:22px;height:22px}
-}
