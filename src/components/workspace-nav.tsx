@@ -28,7 +28,7 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
   return <div className={`cg-app ${collapsed ? "cg-collapsed" : ""}`}>
     <aside className={`cg-sidebar ${open ? "cg-sidebar-open" : ""}`}>
       <Link href="/dashboard" className="cg-brand"><BrandMark/><span>CHANNEL<span>GUARD</span></span></Link>
-      <div className="cg-workspace-switch"><span className="cg-workspace-avatar">C</span><span><b>My workspace</b><small>Personal workspace</small></span><span className="cg-switch-chevron">⌄</span></div>
+      <div className="cg-workspace-switch"><span className="cg-workspace-avatar">C</span><span><b>My workspace</b><small>Current workspace</small></span></div>
       <nav className="cg-nav">
         {groups.map(group => <section className="cg-nav-group" key={group}><p>{group}</p>{items.filter(item => item.group === group).map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={`cg-nav-link ${pathname === item.href ? "active" : ""}`}><span className="cg-nav-icon">{item.icon}</span><span>{item.label}</span>{item.label === "NEXA" && <i className="cg-live-dot"/>}</Link>)}</section>)}
       </nav>
@@ -42,9 +42,15 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
     <div className="cg-main">
       <header className="cg-topbar">
         <div className="cg-top-left"><button className="cg-menu-trigger" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setOpen(!open); else setCollapsed(!collapsed); }} aria-label="Toggle navigation"><span>•••</span></button><button className="cg-collapse-trigger" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar">☷</button><span className="cg-breadcrumb">Workspace <span>/</span> {items.find(i => i.href === pathname)?.label || (pathname === "/settings" ? "Settings" : "Overview")}</span></div>
-        <div className="cg-top-actions"><button className="cg-search-trigger" onClick={() => setOpen(true)}>⌕ <span>Quick find</span><kbd>⌘ K</kbd></button><button className="cg-icon-button" aria-label="Notifications">♧</button><span className="cg-top-avatar">{(email[0] || "U").toUpperCase()}</span></div>
+        <div className="cg-top-actions"><Link href="/nexa" className="cg-search-trigger">✳ <span>Ask NEXA</span></Link><span className="cg-top-avatar">{(email[0] || "U").toUpperCase()}</span></div>
       </header>
       <div className="cg-content">{children}</div>
     </div>
+    <nav className="cg-mobile-bottom-nav" aria-label="Main navigation">
+      <Link href="/dashboard" className={pathname === "/dashboard" ? "is-active" : ""}><span>⌂</span><span>Overview</span></Link>
+      <Link href="/nexa" className={pathname === "/nexa" ? "is-active" : ""}><span>✳</span><span>NEXA</span></Link>
+      <Link href="/growthpilot" className={pathname.startsWith("/growthpilot") || pathname === "/discover" || pathname === "/partnerlink" ? "is-active" : ""}><span>↗</span><span>Grow</span></Link>
+      <Link href="/guardian" className={pathname.startsWith("/guardian") || pathname === "/pulse" || pathname.startsWith("/automation") ? "is-active" : ""}><span>⬡</span><span>Operate</span></Link>
+    </nav>
   </div>;
 }
