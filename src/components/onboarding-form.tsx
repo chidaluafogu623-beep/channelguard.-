@@ -6,6 +6,21 @@ import { createClient } from "@/lib/supabase/client";
 
 const types = ["Ecommerce / dropshipping", "Affiliate marketing", "Digital products", "Courses / education", "Freelancing / professional services", "AI services", "Other online business"];
 
+function describeSupabaseError(error: {
+  message?: string;
+  code?: string;
+  details?: string;
+  hint?: string;
+}) {
+  const parts = [
+    error.message || "The database rejected the save.",
+    error.code ? `Code: ${error.code}` : "",
+    error.details || "",
+    error.hint ? `Hint: ${error.hint}` : "",
+  ].filter(Boolean);
+  return parts.join(" — ");
+}
+
 export function OnboardingForm() {
   const [name, setName] = useState("");
   const [type, setType] = useState(types[0]);
@@ -21,27 +36,30 @@ export function OnboardingForm() {
       try {
         const supabase = createClient();
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        console.info("[CHANNELGUARD SETUP FORM] session found", Boolean(session));
         if (sessionError || !session) {
           router.replace("/login");
           return;
         }
-        console.info("[CHANNELGUARD SETUP FORM] user id", session.user.id);
+
         const { data: workspace, error: lookupError } = await supabase
           .from("businesses")
-          .select("name,business_type,description")
+          .select("id,name,business_type,description")
           .eq("owner_id", session.user.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
           .maybeSingle();
+
         if (lookupError) throw lookupError;
-        console.info("[CHANNELGUARD SETUP FORM] workspace found", Boolean(workspace));
         if (workspace) {
+          setName(workspace.name || "");
+          setType(workspace.business_type || types[0]);
+          setDescription(workspace.description || "");
           router.replace("/dashboard");
           return;
         }
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Could not load your workspace.");
+        console.error("[CHANNELGUARD SETUP LOAD] failed", e);
+        if (active) setError(e && typeof e === "object" && "message" in e
+          ? describeSupabaseError(e as { message?: string; code?: string; details?: string; hint?: string })
+          : "Could not load your workspace.");
       } finally {
         if (active) setLoading(false);
       }
@@ -57,31 +75,56 @@ export function OnboardingForm() {
       const supabase = createClient();
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session) throw new Error("Your session has expired. Please sign in again.");
-      const userId = session.user.id;
-      console.info("[CHANNELGUARD SETUP SAVE] session found", true);
-      console.info("[CHANNELGUARD SETUP SAVE] user id", userId);
 
+      const userId = session.user.id;
       const values = {
-        owner_id: userId,
         name: name.trim(),
         business_type: type,
         description: description.trim(),
         onboarding_completed: true,
         updated_at: new Date().toISOString(),
       };
-      const { data: saved, error: saveError } = await supabase
+
+      // Read first, then update the owned row or create it. This avoids relying
+      // on PostgREST's ON CONFLICT inference for the owner_id unique index.
+      const { data: existing, error: lookupError } = await supabase
         .from("businesses")
-        .upsert(values, { onConflict: "owner_id" })
         .select("id")
-        .single();
-      if (saveError) throw saveError;
-      console.info("[CHANNELGUARD SETUP SAVE] workspace saved", Boolean(saved));
-      console.info("[CHANNELGUARD SETUP SAVE] redirect target", "/dashboard");
+        .eq("owner_id", userId)
+        .maybeSingle();
+
+      if (lookupError) throw lookupError;
+
+      if (existing) {
+        const { error: updateError } = await supabase
+          .from("businesses")
+          .update(values)
+          .eq("id", existing.id)
+          .eq("owner_id", userId);
+        if (updateError) throw updateError;
+      } else {
+        const { error: insertError } = await supabase
+          .from("businesses")
+          .insert({ ...values, owner_id: userId });
+        if (insertError) throw insertError;
+      }
+
+      const { data: verified, error: verifyError } = await supabase
+        .from("businesses")
+        .select("id")
+        .eq("owner_id", userId)
+        .maybeSingle();
+
+      if (verifyError) throw verifyError;
+      if (!verified) throw new Error("The save request completed, but your workspace could not be read back. Check the businesses table SELECT policy.");
+
       router.replace("/dashboard");
       router.refresh();
     } catch (e) {
       console.error("[CHANNELGUARD SETUP SAVE] failed", e);
-      setError(e instanceof Error ? e.message : "Unable to save business.");
+      setError(e && typeof e === "object" && "message" in e
+        ? describeSupabaseError(e as { message?: string; code?: string; details?: string; hint?: string })
+        : "Unable to save business. Please try again.");
     } finally {
       setBusy(false);
     }
