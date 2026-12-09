@@ -10,7 +10,7 @@ export default function Home() {
       <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:28}}><Link className="btn primary" href="/signup">Create your workspace</Link><Link className="btn" href="/login">Sign in</Link></div>
     </section>
     <section className="grid three" style={{paddingBottom:80}}>
-      {[["NEXA","Your business-aware AI assistant."],["GrowthPilot","Practical marketing and customer acquisition workspace."],["Guardian","A foundation for monitoring business health."]].map(([title,body])=><article className={`panel home-feature home-feature-${title.toLowerCase()}`} key={title}>{title === "NEXA" && <span className="home-nexa-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M10 36V12L38 36V12" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><circle cx="38" cy="12" r="4" fill="#e4ffe9"/><circle cx="10" cy="36" r="3" fill="#e4ffe9"/></svg></span>}<h2>{title}</h2><p className="muted">{body}</p>{title === "NEXA" ? <Link className="home-nexa-link" href="/nexa">Chat with NEXA <span>↗</span></Link> : <small className="muted">Product roadmap</small>}</article>)}
+      {[["NEXA","Your business-aware AI assistant."],["GrowthPilot","Practical marketing and customer acquisition workspace."],["Guardian","A foundation for monitoring business health."]].map(([title,body])=><article className="panel" key={title}><h2>{title}</h2><p className="muted">{body}</p><small className="muted">Product roadmap</small></article>)}
     </section>
     <footer className="muted" style={{borderTop:"1px solid var(--line)",padding:"24px 0"}}>CHANNELGUARD · Knowledge for better business decisions.</footer>
   </div></main>;
