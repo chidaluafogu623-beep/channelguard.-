@@ -18,17 +18,33 @@ export function OnboardingForm() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.replace("/login"); return; }
-      const { data: business, error } = await supabase.from("businesses").select("name,business_type,description").eq("owner_id", user.id).order("created_at", { ascending: true }).limit(1).maybeSingle();
-      if (error) { if (active) setError(error.message); }
-      else if (business) {
-        setName(business.name);
-        setType(business.business_type);
-        setDescription(business.description || "");
+      try {
+        const supabase = createClient();
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.info("[CHANNELGUARD SETUP FORM] session found", Boolean(session));
+        if (sessionError || !session) {
+          router.replace("/login");
+          return;
+        }
+        console.info("[CHANNELGUARD SETUP FORM] user id", session.user.id);
+        const { data: workspace, error: lookupError } = await supabase
+          .from("businesses")
+          .select("name,business_type,description")
+          .eq("owner_id", session.user.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (lookupError) throw lookupError;
+        console.info("[CHANNELGUARD SETUP FORM] workspace found", Boolean(workspace));
+        if (workspace) {
+          router.replace("/dashboard");
+          return;
+        }
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Could not load your workspace.");
+      } finally {
+        if (active) setLoading(false);
       }
-      if (active) setLoading(false);
     })();
     return () => { active = false; };
   }, [router]);
@@ -39,18 +55,32 @@ export function OnboardingForm() {
     setError("");
     try {
       const supabase = createClient();
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError || !user) throw new Error("Your session has expired. Please sign in again.");
-      const { data: existing, error: lookupError } = await supabase.from("businesses").select("id").eq("owner_id", user.id).order("created_at", { ascending: true }).limit(1).maybeSingle();
-      if (lookupError) throw lookupError;
-      const values = { name: name.trim(), business_type: type, description: description.trim(), onboarding_completed: true, updated_at: new Date().toISOString() };
-      const result = existing
-        ? await supabase.from("businesses").update(values).eq("id", existing.id).eq("owner_id", user.id)
-        : await supabase.from("businesses").insert({ ...values, owner_id: user.id });
-      if (result.error) throw result.error;
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) throw new Error("Your session has expired. Please sign in again.");
+      const userId = session.user.id;
+      console.info("[CHANNELGUARD SETUP SAVE] session found", true);
+      console.info("[CHANNELGUARD SETUP SAVE] user id", userId);
+
+      const values = {
+        owner_id: userId,
+        name: name.trim(),
+        business_type: type,
+        description: description.trim(),
+        onboarding_completed: true,
+        updated_at: new Date().toISOString(),
+      };
+      const { data: saved, error: saveError } = await supabase
+        .from("businesses")
+        .upsert(values, { onConflict: "owner_id" })
+        .select("id")
+        .single();
+      if (saveError) throw saveError;
+      console.info("[CHANNELGUARD SETUP SAVE] workspace saved", Boolean(saved));
+      console.info("[CHANNELGUARD SETUP SAVE] redirect target", "/dashboard");
       router.replace("/dashboard");
       router.refresh();
     } catch (e) {
+      console.error("[CHANNELGUARD SETUP SAVE] failed", e);
       setError(e instanceof Error ? e.message : "Unable to save business.");
     } finally {
       setBusy(false);
@@ -64,6 +94,6 @@ export function OnboardingForm() {
     <div className="auth-field"><label htmlFor="business-type">Business type</label><select className="auth-input auth-select" id="business-type" value={type} onChange={e => setType(e.target.value)}>{types.map(t => <option key={t}>{t}</option>)}</select></div>
     <div className="auth-field"><label htmlFor="description">What do you sell or provide? <span>(optional)</span></label><textarea className="auth-input auth-textarea" id="description" rows={4} placeholder="Describe your products or services…" value={description} onChange={e => setDescription(e.target.value)} /></div>
     {error && <p role="alert" className="auth-message">{error}</p>}
-    <button className="auth-submit" disabled={busy}>{busy ? "Saving workspace…" : "Save business workspace"}</button>
+    <button className="auth-submit" disabled={busy || loading}>{busy ? "Saving workspace…" : "Save business workspace"}</button>
   </form>;
 }
