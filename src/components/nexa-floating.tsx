@@ -17,7 +17,7 @@ export function NexaFloating() {
 
   return <Link href="/nexa" className="nexa-floating" aria-label="Consult NEXA, your AI business assistant">
     <span className="nexa-floating-icon"><NexaIcon /></span>
-    <span className="nexa-floating-copy"><strong>Consult NEXA</strong><small>Your AI growth operator</small></span>
+    <span className="nexa-floating-copy"><strong>Chat with NEXA</strong><small>Your AI business partner</small></span>
     <span className="nexa-floating-arrow" aria-hidden="true">↗</span>
   </Link>;
 }
