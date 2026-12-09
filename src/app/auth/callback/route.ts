@@ -19,8 +19,6 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/login?message=confirmation_failed", origin));
   }
 
-  console.info("[CHANNELGUARD AUTH] callback session found", true);
-  console.info("[CHANNELGUARD AUTH] callback user id", user.id);
   const { data: workspace, error } = await supabase
     .from("businesses")
     .select("id")
@@ -34,7 +32,5 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/login?message=workspace_check_failed", origin));
   }
   const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD AUTH] callback workspace found", Boolean(workspace));
-  console.info("[CHANNELGUARD AUTH] callback redirect target", destination);
   return NextResponse.redirect(new URL(destination, origin));
 }
