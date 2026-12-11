@@ -3,7 +3,7 @@ import {useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string};
 type Listing={id:string;product_id:string;title:string;description:string;category:string;price:number|null;currency:string;status:string};
-type PublicListing={id:string;business_name:string;title:string;description:string;category:string;price:number|null;currency:string;owner_id:string};
+type PublicListing={id:string;business_name:string;title:string;description:string;category:string;price:number|null;currency:string};
 export function CustomerNetwork({businessId,businessName,ownerId,products,listings,publicListings}:{businessId:string;businessName:string;ownerId:string;products:Product[];listings:Listing[];publicListings:PublicListing[]}){
  const [mine,setMine]=useState(listings);const [catalogue]=useState(products);const [search,setSearch]=useState("");const [selected,setSelected]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState("");const [notice,setNotice]=useState("");const [error,setError]=useState("");const [supabase]=useState(()=>createClient());
  const visible=useMemo(()=>publicListings.filter(x=>(x.title+" "+x.description+" "+x.category+" "+x.business_name).toLowerCase().includes(search.toLowerCase())),[publicListings,search]);
