@@ -35,6 +35,8 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 14. `014_business_brain_trust_layer.sql` (adds owner-scoped profiles, product and offer records, persistent user-entered memory, and audit history)
 15. `015_business_brain_audit_hardening_and_indexes.sql` (makes audit writes trigger-only and adds ownership indexes)
 16. `016_stage3_growth_operations.sql` (adds owner-scoped saved growth plans and business performance metrics)
+17. `017_customer_network_marketplace.sql` (adds opt-in public listings and authenticated buyer enquiries)
+18. `018_customer_acquisition_exchange.sql` (adds partner opportunities and applications)
 
 The current app still assumes one active workspace per account. Migration 004 deliberately preserves the existing unique-owner constraint; multi-workspace support must ship with workspace selection, membership, and matching RLS policies. Do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
