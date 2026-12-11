@@ -30,6 +30,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
         body: JSON.stringify({ businessId, message: content }),
       });
       const data = await response.json();
+      if (typeof data.usage?.used === "number" && typeof data.usage?.limit === "number") setUsage({ used: data.usage.used, limit: data.usage.limit });
       if (!response.ok) throw new Error(data.error || "NEXA couldn't respond.");
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: data.answer }]);
       window.setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 80);
@@ -99,7 +101,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
         <textarea rows={2} maxLength={4000} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder="Ask NEXA anything about your business…" aria-label="Message NEXA" />
         <button className="nexa-send" disabled={busy || !draft.trim()} type="submit" aria-label="Send message"><SendIcon /></button>
       </form>
-      <div className="nexa-composer-foot"><span>↵ Send · Shift + ↵ New line</span><span>AI-GENERATED INSIGHTS · VERIFY IMPORTANT DECISIONS</span></div>
+      <div className="nexa-composer-foot"><span>{usage ? `DAILY ALLOWANCE · ${usage.used} / ${usage.limit} USED` : "DAILY USAGE IS LIMITED"} · ↵ Send · Shift + ↵ New line</span><span>AI-GENERATED INSIGHTS · VERIFY IMPORTANT DECISIONS</span></div>
     </div>
   </section>;
 }
