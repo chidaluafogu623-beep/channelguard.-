@@ -1,0 +1,48 @@
+name: Stage 1 foundation checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage-one-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Check dependency advisories
+        run: |
+          npm audit --json > /tmp/channelguard-audit.json || true
+          node -e 'const a=require("/tmp/channelguard-audit.json"); for (const [name, item] of Object.entries(a.vulnerabilities || {})) console.log(name, JSON.stringify({severity:item.severity,range:item.range,fixAvailable:item.fixAvailable,via:item.via}));'
+          npm audit --audit-level=high
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: stage-one-build-placeholder
+          GEMINI_API_KEY: stage-one-build-placeholder
+          GEMINI_MODEL: gemini-2.5-flash

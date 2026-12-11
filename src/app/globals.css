@@ -580,3 +580,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* STAGE 1 — SETTINGS */
+.cg-settings-stack{display:grid;gap:16px;max-width:820px;margin-top:28px}
+.cg-settings-panel{padding:24px}
+.cg-settings-panel h2{margin:8px 0;color:#F4F7FA;font-size:18px;letter-spacing:-.03em}
+.cg-settings-panel>p{margin:0 0 20px;color:#9FB0C8;font-size:12px;line-height:1.65}
+.cg-settings-readonly{padding:13px 14px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:#0C1525;color:#DCE5EF;font-size:13px;overflow-wrap:anywhere}
+.cg-settings-panel .setup-form{max-width:620px}
+.cg-settings-note{max-width:820px;color:#8291A5;font-size:11px;line-height:1.7}
+.cg-settings-note a,.auth-forgot-link{color:#B9E8D2;text-decoration:none}
+.cg-settings-note a:hover,.auth-forgot-link:hover{text-decoration:underline}
+.auth-forgot-link{display:inline-block;margin-top:8px;font-size:10px}
+@media(max-width:760px){.cg-settings-panel{padding:18px 15px}.cg-settings-stack{margin-top:20px}}

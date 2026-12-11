@@ -30,6 +30,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
         body: JSON.stringify({ businessId, message: content }),
       });
       const data = await response.json();
+      if (typeof data.usage?.used === "number" && typeof data.usage?.limit === "number") setUsage({ used: data.usage.used, limit: data.usage.limit });
       if (!response.ok) throw new Error(data.error || "NEXA couldn't respond.");
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: data.answer }]);
       window.setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 80);
@@ -75,7 +77,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
       {!messages.length && <div className="nexa-welcome">
         <div className="nexa-welcome-mark"><NexaMark /></div>
         <div className="nexa-eyebrow">YOUR BUSINESS. UNDERSTOOD.</div>
-        <h2>Let's make your next move<br/><span>your smartest one.</span></h2>
+        <h2>Let&apos;s make your next move<br/><span>your smartest one.</span></h2>
         <p>NEXA brings strategy, customer insight and practical growth thinking into one focused workspace. Start with a challenge or explore a direction below.</p>
         <div className="nexa-starter-grid">
           {starters.map((item) => <button key={item.title} className="nexa-starter" type="button" disabled={busy} onClick={() => void send(item.prompt)}>
@@ -99,7 +101,7 @@ export function NexaChat({ businessId, businessName, initialMessages }: Props) {
         <textarea rows={2} maxLength={4000} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder="Ask NEXA anything about your business…" aria-label="Message NEXA" />
         <button className="nexa-send" disabled={busy || !draft.trim()} type="submit" aria-label="Send message"><SendIcon /></button>
       </form>
-      <div className="nexa-composer-foot"><span>↵ Send · Shift + ↵ New line</span><span>AI-GENERATED INSIGHTS · VERIFY IMPORTANT DECISIONS</span></div>
+      <div className="nexa-composer-foot"><span>{usage ? `DAILY ALLOWANCE · ${usage.used} / ${usage.limit} USED` : "DAILY USAGE IS LIMITED"} · ↵ Send · Shift + ↵ New line</span><span>AI-GENERATED INSIGHTS · VERIFY IMPORTANT DECISIONS</span></div>
     </div>
   </section>;
 }

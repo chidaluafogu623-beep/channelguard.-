@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const requestedNext = searchParams.get("next");
+  const safeNext = requestedNext === "/reset-password" ? requestedNext : null;
   if (!code) return NextResponse.redirect(new URL("/login?message=confirmation_failed", origin));
 
   const supabase = await createClient();
@@ -13,14 +15,14 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/login?message=confirmation_failed", origin));
   }
 
+  if (safeNext) return NextResponse.redirect(new URL(safeNext, origin));
+
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
     console.error("[CHANNELGUARD AUTH] callback session missing", userError);
     return NextResponse.redirect(new URL("/login?message=confirmation_failed", origin));
   }
 
-  console.info("[CHANNELGUARD AUTH] callback session found", true);
-  console.info("[CHANNELGUARD AUTH] callback user id", user.id);
   const { data: workspace, error } = await supabase
     .from("businesses")
     .select("id")
@@ -33,8 +35,6 @@ export async function GET(request: Request) {
     console.error("[CHANNELGUARD AUTH] callback workspace lookup failed", error);
     return NextResponse.redirect(new URL("/login?message=workspace_check_failed", origin));
   }
-  const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD AUTH] callback workspace found", Boolean(workspace));
-  console.info("[CHANNELGUARD AUTH] callback redirect target", destination);
+  const destination = safeNext || (workspace ? "/dashboard" : "/onboarding");
   return NextResponse.redirect(new URL(destination, origin));
 }

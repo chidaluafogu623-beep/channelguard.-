@@ -10,8 +10,6 @@ function GoogleMark() {
 }
 
 async function resolveDestination(supabase: ReturnType<typeof createClient>, userId: string) {
-  console.info("[CHANNELGUARD AUTH] session found", true);
-  console.info("[CHANNELGUARD AUTH] user id", userId);
   const { data: workspace, error } = await supabase
     .from("businesses")
     .select("id")
@@ -24,9 +22,7 @@ async function resolveDestination(supabase: ReturnType<typeof createClient>, use
     console.error("[CHANNELGUARD AUTH] workspace lookup failed", error);
     throw new Error("We couldn't verify your workspace. Please try again.");
   }
-  console.info("[CHANNELGUARD AUTH] workspace found", Boolean(workspace));
   const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD AUTH] redirect target", destination);
   return destination;
 }
 
@@ -103,7 +99,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <div className="auth-divider"><span/> <span>OR CONTINUE WITH EMAIL</span> <span/></div>
     <form onSubmit={submit} className="auth-fields">
       <div className="auth-field"><label htmlFor="email">Email address</label><input className="auth-input" id="email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-      <div className="auth-field"><label htmlFor="password">Password</label><input className="auth-input" id="password" type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="At least 8 characters" required value={password} onChange={e => setPassword(e.target.value)} /></div>
+      <div className="auth-field"><label htmlFor="password">Password</label><input className="auth-input" id="password" type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="At least 8 characters" required value={password} onChange={e => setPassword(e.target.value)} />{mode === "login" && <Link className="auth-forgot-link" href="/forgot-password">Forgot password?</Link>}</div>
       {message && <p role="status" className="auth-message">{message}</p>}
       <button className="auth-submit" disabled={busy || googleBusy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       <p className="auth-switch">{mode === "signup" ? "Already have an account? " : "New to CHANNELGUARD? "}<Link href={mode === "signup" ? "/login" : "/signup"}>{mode === "signup" ? "Log in" : "Create an account"}</Link></p>

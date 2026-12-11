@@ -1,0 +1,5 @@
+-- Stage 1 compatibility guard.
+-- The current onboarding and workspace selection UI still assumes one active
+-- workspace per account. Keep the legacy uniqueness constraint in place until
+-- the multi-workspace selector, membership model, and RLS policies ship together.
+-- Do not remove businesses_owner_id_unique in this migration.

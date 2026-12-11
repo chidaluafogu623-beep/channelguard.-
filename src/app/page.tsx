@@ -22,7 +22,7 @@ export default function Home() {
       <section className="public-features"><div className="public-section-heading"><div><p className="public-eyebrow">ONE CONNECTED WORKSPACE</p><h2>Clarity across your business.</h2></div><span className="public-section-note">BUILT TO GROW WITH YOU</span></div>
         <div className="public-feature-grid">{features.map((feature)=><article className="public-feature-card" key={feature.name}><div className="public-feature-top"><span className="public-feature-icon">{feature.icon}</span><span className="public-roadmap">Roadmap</span></div><p>{feature.label}</p><h3>{feature.name}</h3><div className="public-feature-rule"/><span className="public-feature-copy">{feature.text}</span></article>)}</div>
       </section>
-      <footer className="public-footer"><span>© {new Date().getFullYear()} CHANNELGUARD</span><span>Knowledge. Clarity. Better business decisions.</span></footer>
+      <footer className="public-footer"><span>© {new Date().getFullYear()} CHANNELGUARD</span><span>Knowledge. Clarity. Better business decisions.</span><nav className="public-legal-links"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></nav></footer>
     </div>
   </main>;
 }

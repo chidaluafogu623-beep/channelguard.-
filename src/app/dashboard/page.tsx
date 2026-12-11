@@ -6,9 +6,7 @@ import { DashboardExperience } from "@/components/dashboard-experience";
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  console.info("[CHANNELGUARD DASHBOARD] session found", Boolean(user));
   if (authError || !user) redirect("/login");
-  console.info("[CHANNELGUARD DASHBOARD] user id", user.id);
 
   const { data: business, error } = await supabase
     .from("businesses")
@@ -22,15 +20,13 @@ export default async function DashboardPage() {
     console.error("[CHANNELGUARD DASHBOARD] workspace lookup failed", error);
     throw new Error("Could not load your business workspace.");
   }
-  console.info("[CHANNELGUARD DASHBOARD] workspace found", Boolean(business));
   if (!business) {
-    console.info("[CHANNELGUARD DASHBOARD] redirect target", "/onboarding");
     redirect("/onboarding");
   }
 
   const firstName =
-    (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim().split(/\\s+/)[0]) ||
-    (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim().split(/\\s+/)[0]) ||
+    (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim().split(/\s+/)[0]) ||
+    (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim().split(/\s+/)[0]) ||
     user.email?.split("@")[0] ||
     "there";
 

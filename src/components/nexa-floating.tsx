@@ -13,7 +13,7 @@ function NexaIcon() {
 
 export function NexaFloating() {
   const pathname = usePathname();
-  if (pathname === "/nexa" || pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/auth")) return null;
+  if (pathname === "/" || pathname === "/onboarding" || pathname === "/nexa" || pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/auth")) return null;
 
   return <Link href="/nexa" className="nexa-floating" aria-label="Consult NEXA, your AI business assistant">
     <span className="nexa-floating-icon"><NexaIcon /></span>

@@ -1,4 +1,4 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
@@ -17,10 +17,12 @@ export async function middleware(request: NextRequest) {
     },
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(cookiesToSet: { name: string; value: string; options: any }[]) {
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options as Parameters<typeof response.cookies.set>[2])
+        );
       },
     },
   });
@@ -41,18 +43,15 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/automation") ||
     pathname.startsWith("/settings");
 
-  console.info("[CHANNELGUARD GUARD] session found", Boolean(user), "path", pathname);
   if (authError) console.error("[CHANNELGUARD GUARD] session resolution error", authError);
 
   if (!user) {
     if (isProtectedPage || isSetupPage) {
-      console.info("[CHANNELGUARD GUARD] redirect target", "/login");
       return NextResponse.redirect(new URL("/login", request.url));
     }
     return response;
   }
 
-  console.info("[CHANNELGUARD GUARD] user id", user.id);
   if (!isAuthPage && !isSetupPage && !isProtectedPage) return response;
 
   const { data: workspace, error: workspaceError } = await supabase
@@ -69,9 +68,7 @@ export async function middleware(request: NextRequest) {
     return new NextResponse("We couldn't verify your workspace. Refresh and try again.", { status: 503 });
   }
 
-  console.info("[CHANNELGUARD GUARD] workspace found", Boolean(workspace));
   const destination = workspace ? "/dashboard" : "/onboarding";
-  console.info("[CHANNELGUARD GUARD] redirect target", destination);
 
   if (isAuthPage || isSetupPage) {
     if ((workspace && (isAuthPage || isSetupPage)) || (!workspace && isAuthPage)) {

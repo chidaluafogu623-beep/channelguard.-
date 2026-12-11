@@ -9,7 +9,7 @@ export default function SignupPage() {
     <section className="auth-card">
       <div className="auth-heading"><p className="auth-kicker">GET STARTED</p><h1>Create your account</h1><p>Set up your account and bring your business into focus.</p></div>
       <AuthForm mode="signup" />
-      <p className="auth-footnote">By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+      <p className="auth-footnote">Please review our draft <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
     </section>
     <Link href="/" className="auth-back-link">← Back to CHANNELGUARD</Link>
   </main>;

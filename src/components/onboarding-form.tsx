@@ -6,19 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 
 const types = ["Ecommerce / dropshipping", "Affiliate marketing", "Digital products", "Courses / education", "Freelancing / professional services", "AI services", "Other online business"];
 
-function describeSupabaseError(error: {
-  message?: string;
-  code?: string;
-  details?: string;
-  hint?: string;
-}) {
-  const parts = [
-    error.message || "The database rejected the save.",
-    error.code ? `Code: ${error.code}` : "",
-    error.details || "",
-    error.hint ? `Hint: ${error.hint}` : "",
-  ].filter(Boolean);
-  return parts.join(" — ");
+function describeSupabaseError(error: { code?: string }) {
+  if (error.code === "23505") {
+    return "A workspace with these details already exists. Refresh the page and try again.";
+  }
+  if (error.code === "42501") {
+    return "Your account could not save this workspace. Please sign in again and retry.";
+  }
+  return "We couldn't save or load your workspace. Please try again. If the problem continues, contact support.";
 }
 
 export function OnboardingForm() {
