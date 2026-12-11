@@ -45,6 +45,7 @@ export function DashboardExperience({ firstName, businessName, businessType, bus
     {(() => {
       const setupSteps = [
         { id: "workspace", label: "Create workspace", href: "/settings", done: true },
+        { id: "brain", label: "Build your Business Brain", href: "/business-brain", done: false },
         { id: "channel", label: "Connect a sales channel", href: "/settings", done: false },
         { id: "products", label: "Add your products and offers", href: "/discover", done: false },
         { id: "assessment", label: "Run your growth assessment", href: "/nexa?prompt=Run%20my%20growth%20assessment%20and%20help%20me%20establish%20a%20baseline.", done: false },

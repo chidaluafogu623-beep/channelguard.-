@@ -1,8 +1,10 @@
-name: Stage 1 foundation checks
+name: ChannelGuard foundation and Business Brain checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, stage-1/foundation-stabilization]
+  push:
+    branches: [stage-2/business-brain-trust-layer]
   workflow_dispatch:
 
 permissions:
@@ -45,4 +47,4 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: stage-one-build-placeholder
           GEMINI_API_KEY: stage-one-build-placeholder
-          GEMINI_MODEL: gemini-2.5-flash
+          GEMINI_MODEL: gemini-3.5-flash-lite

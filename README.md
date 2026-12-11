@@ -28,7 +28,12 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 7. `007_enforce_current_workspace_contract.sql`
 8. `008_harden_rls_and_rpc_privileges.sql` (restricts the quota RPC to authenticated users and optimizes owner-scoped RLS policies)
 9. `009_restore_business_defaults_and_updated_at.sql` (keeps existing onboarding values while defaulting new workspaces to incomplete and restoring automatic `updated_at` updates)
-10. `010_secure_nexa_quota_as_invoker.sql` (removes SECURITY DEFINER from the legacy quota RPC and adds owner-scoped usage INSERT/UPDATE policies)\n11. `011_hybrid_usage_entitlements_and_platform_guard.sql` (adds Free/Growth entitlements, per-feature daily allowances, a global AI request ceiling, estimated-cost controls, and an authenticated usage RPC)\n12. `012_explicitly_deny_direct_usage_table_access.sql` (explicitly blocks direct Data API reads/writes to internal plan and usage tables)\n13. `013_index_plan_assignment_foreign_key.sql` (indexes the plan assignment foreign key used by entitlement lookups)
+10. `010_secure_nexa_quota_as_invoker.sql` (removes SECURITY DEFINER from the legacy quota RPC and adds owner-scoped usage INSERT/UPDATE policies)
+11. `011_hybrid_usage_entitlements_and_platform_guard.sql` (adds Free/Growth entitlements, per-feature daily allowances, a global AI request ceiling, estimated-cost controls, and an authenticated usage RPC)
+12. `012_explicitly_deny_direct_usage_table_access.sql` (explicitly blocks direct Data API reads/writes to internal plan and usage tables)
+13. `013_index_plan_assignment_foreign_key.sql` (indexes the plan assignment foreign key used by entitlement lookups)
+14. `014_business_brain_trust_layer.sql` (adds owner-scoped profiles, product and offer records, persistent user-entered memory, and audit history)
+15. `015_business_brain_audit_hardening_and_indexes.sql` (makes audit writes trigger-only and adds ownership indexes)
 
 The current app still assumes one active workspace per account. Migration 004 deliberately preserves the existing unique-owner constraint; multi-workspace support must ship with workspace selection, membership, and matching RLS policies. Do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
@@ -45,12 +50,20 @@ npm run dev
 - Use the Next.js framework preset. `vercel.json` pins the install command to `npm ci` and the build command to `npm run build`.
 - Use Node.js 20.x or newer supported by the deployed Next.js release.
 - Add all variables from `.env.example` to the Vercel Production environment; add matching Preview values if preview deployments should connect to a test Supabase project.
-- Apply all ten ordered Supabase migrations before deploying the NEXA usage-limit code.
+- Apply all fifteen ordered Supabase migrations before deploying the NEXA usage-limit code.
 - In Supabase Authentication URL Configuration, set the production Site URL and add the exact production and preview `/auth/callback` URLs to the redirect allowlist.
 - If Google sign-in is enabled, configure the Google OAuth provider and its Supabase callback URL in the provider console.
 - After deployment, test signup, email confirmation, login, password recovery, workspace creation, settings save, sign-out, and a NEXA request using a real test account.
 
 The previously reported Vercel failure was classified as `build-rate-limit`, which is a hosting-platform limit rather than a source-code compiler error. GitHub Actions now runs independent dependency, lint, and production-build checks; it cannot clear Vercel's own build quota or change Vercel project settings.
+
+## Stage 2 — Business Brain and Trust Layer
+- Structured per-business profile for industry, model, audience, customer problems, value proposition, goals, marketing channels and constraints
+- Owner-scoped product and offer catalogue with type, price, currency, customer fit, status and URL
+- Persistent business memory for facts, preferences, decisions, goals and constraints; only user-entered memories are stored, and users can archive or restore them
+- Append-only, owner-readable audit history for profile, product and memory changes; writes are performed by a private trigger function rather than client-submitted audit records
+- NEXA receives the shared Business Brain profile, active offers and confirmed memories as bounded context
+- All six pillar workspaces display and read the same shared business context
 
 ## Current foundation
 - Public landing page
@@ -61,7 +74,10 @@ The previously reported Vercel failure was classified as `build-rate-limit`, whi
 - Authenticated dashboard
 - Owner-scoped business records enforced with Supabase Row Level Security
 - NEXA chat backed by a server-side Gemini request
-- Per-user daily NEXA usage enforcement through the shared hybrid entitlement and platform usage RPC\n- Free/Growth plan entitlement catalogue covering all six permanent pillars\n- Platform-wide AI request ceiling (initially 100 requests per UTC day) and optional estimated USD cost ceiling, activated by setting current Gemini input/output rates and the platform cost limit\n- Usage event ledger and feature-level daily accounting
+- Per-user daily NEXA usage enforcement through the shared hybrid entitlement and platform usage RPC
+- Free/Growth plan entitlement catalogue covering all six permanent pillars
+- Platform-wide AI request ceiling (initially 100 requests per UTC day) and optional estimated USD cost ceiling, activated by setting current Gemini input/output rates and the platform cost limit
+- Usage event ledger and feature-level daily accounting
 - Responsive mobile navigation with direct links to the core workspace sections
 
 ## Not yet production-ready
