@@ -17,9 +17,14 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Please sign in to use NEXA." }, { status: 401 });
-  const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 16_000) return NextResponse.json({ error: "The request is too large." }, { status: 413 });
-  const body = await request.json().catch(() => null) as { businessId?: unknown; message?: unknown } | null;
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > 16_000) {
+    return NextResponse.json({ error: "The request is too large." }, { status: 413 });
+  }
+  let body: { businessId?: unknown; message?: unknown } | null = null;
+  try { body = JSON.parse(rawBody) as { businessId?: unknown; message?: unknown }; } catch {
+    return NextResponse.json({ error: "The request body must be valid JSON." }, { status: 400 });
+  }
   const businessId = typeof body?.businessId === "string" ? body.businessId.trim() : "";
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!businessId || !message || message.length > 4000) return NextResponse.json({ error: "Enter a message of up to 4,000 characters." }, { status: 400 });
@@ -28,18 +33,30 @@ export async function POST(request: Request) {
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({error:"NEXA's AI connection is not configured on the server."},{status:503});
-  const { data: quotaRows, error: quotaError } = await supabase.rpc("consume_nexa_daily_quota");
-  if (quotaError) {
-    console.error("NEXA usage protection unavailable:", quotaError.message);
+  const { data: usageRows, error: usageError } = await supabase.rpc("consume_channelguard_usage", {
+    p_feature_key: "nexa_assistant",
+    p_business_id: businessId,
+    p_units: 1,
+    p_estimated_cost_usd: 0
+  });
+  if (usageError) {
+    console.error("ChannelGuard usage protection unavailable:", usageError.message);
     return NextResponse.json({ error: "NEXA usage protection is temporarily unavailable. Please try again later." }, { status: 503 });
   }
-  const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
-  if (!quota?.allowed) {
+  const usage = Array.isArray(usageRows) ? usageRows[0] : usageRows;
+  if (!usage?.allowed) {
+    const userLimit = usage?.reason === "user_daily_limit_reached";
+    const platformLimit = ["platform_daily_limit_reached", "platform_cost_limit_reached", "platform_temporarily_paused"].includes(usage?.reason);
     return NextResponse.json({
-      error: "You've reached today's NEXA message limit. Your allowance resets at 00:00 UTC.",
-      requestsUsed: quota?.requests_used ?? 25,
-      requestsLimit: quota?.requests_limit ?? 25
-    }, { status: 429 });
+      error: userLimit
+        ? "You've reached today's NEXA allowance. Your allowance resets at 00:00 UTC."
+        : platformLimit
+          ? "NEXA is temporarily at its platform usage limit. Please try again later."
+          : "This NEXA operation is not currently available on your plan.",
+      reason: usage?.reason ?? "usage_unavailable",
+      unitsUsed: usage?.units_used ?? 0,
+      unitsLimit: usage?.units_limit ?? 0
+    }, { status: userLimit ? 429 : platformLimit ? 503 : 403 });
   }
   const prior:ChatMessage[]=(history??[]).reverse().map(item=>({role:item.role as ChatMessage["role"],content:item.content}));
   const contents=[...prior,{role:"user" as const,content:message}].slice(-12).map(item=>({role:item.role==="assistant"?"model":"user",parts:[{text:item.content}]}));
@@ -72,7 +89,7 @@ Description: ${business.description || "Not provided"}`;
   try {
     response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
-      body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:conversationContents,generationConfig:{temperature:0.45,maxOutputTokens:1000,topP:0.9}}),
+      body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:conversationContents,generationConfig:{temperature:0.45,maxOutputTokens:800,topP:0.9}}),
       signal:AbortSignal.timeout(45000),cache:"no-store"
     });
   } catch(error) {
