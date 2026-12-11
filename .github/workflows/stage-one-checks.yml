@@ -3,6 +3,7 @@ name: Stage 1 foundation checks
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
