@@ -54,7 +54,7 @@ npm run dev
 - Use the Next.js framework preset. `vercel.json` pins the install command to `npm ci` and the build command to `npm run build`.
 - Use Node.js 20.x or newer supported by the deployed Next.js release.
 - Add all variables from `.env.example` to the Vercel Production environment; add matching Preview values if preview deployments should connect to a test Supabase project.
-- Apply all fifteen ordered Supabase migrations before deploying the NEXA usage-limit code.
+- Apply all nineteen ordered Supabase migrations before deploying the current Stage 3 feature set.
 - In Supabase Authentication URL Configuration, set the production Site URL and add the exact production and preview `/auth/callback` URLs to the redirect allowlist.
 - If Google sign-in is enabled, configure the Google OAuth provider and its Supabase callback URL in the provider console.
 - After deployment, test signup, email confirmation, login, password recovery, workspace creation, settings save, sign-out, and a NEXA request using a real test account.
