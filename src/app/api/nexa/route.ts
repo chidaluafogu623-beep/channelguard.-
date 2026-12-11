@@ -127,5 +127,5 @@ Description: ${business.description || "Not provided"}`;
   if(saveUserError)return NextResponse.json({error:"Your message could not be saved."},{status:500});
   const {error:saveAssistantError}=await supabase.from("nexa_messages").insert({user_id:user.id,business_id:businessId,role:"assistant",content:answer});
   if(saveAssistantError)return NextResponse.json({error:"The response could not be saved."},{status:500});
-  return NextResponse.json({answer,model:MODEL});
+  return NextResponse.json({ answer, model: MODEL, usage: { used: usage.units_used, limit: usage.units_limit, platformUsed: usage.platform_units_used, platformLimit: usage.platform_units_limit } });
 }
