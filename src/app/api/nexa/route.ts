@@ -33,11 +33,18 @@ export async function POST(request: Request) {
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({error:"NEXA's AI connection is not configured on the server."},{status:503});
+  const inputRate = Number(process.env.GEMINI_INPUT_USD_PER_MILLION_TOKENS);
+  const outputRate = Number(process.env.GEMINI_OUTPUT_USD_PER_MILLION_TOKENS);
+  const historyChars = (history ?? []).reduce((total, item) => total + (item.content?.length ?? 0), 0);
+  const estimatedInputTokens = 1800 + Math.ceil((message.length + historyChars + business.name.length + (business.description?.length ?? 0)) / 4);
+  const estimatedCostUsd = Number.isFinite(inputRate) && inputRate >= 0 && Number.isFinite(outputRate) && outputRate >= 0
+    ? ((estimatedInputTokens * inputRate) + (800 * outputRate)) / 1_000_000 * 1.25
+    : 0;
   const { data: usageRows, error: usageError } = await supabase.rpc("consume_channelguard_usage", {
     p_feature_key: "nexa_assistant",
     p_business_id: businessId,
     p_units: 1,
-    p_estimated_cost_usd: 0
+    p_estimated_cost_usd: estimatedCostUsd
   });
   if (usageError) {
     console.error("ChannelGuard usage protection unavailable:", usageError.message);
