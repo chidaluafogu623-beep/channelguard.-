@@ -2,9 +2,9 @@ name: ChannelGuard foundation and Business Brain checks
 
 on:
   pull_request:
-    branches: [main, stage-1/foundation-stabilization]
+    branches: [main, stage-1/foundation-stabilization, stage-2/business-brain-trust-layer]
   push:
-    branches: [stage-2/business-brain-trust-layer]
+    branches: [stage-2/business-brain-trust-layer, stage-3/core-business-operations]
   workflow_dispatch:
 
 permissions:
