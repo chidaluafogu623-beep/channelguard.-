@@ -34,6 +34,7 @@ For a fresh Supabase project, apply the SQL files in `supabase/migrations/` in n
 13. `013_index_plan_assignment_foreign_key.sql` (indexes the plan assignment foreign key used by entitlement lookups)
 14. `014_business_brain_trust_layer.sql` (adds owner-scoped profiles, product and offer records, persistent user-entered memory, and audit history)
 15. `015_business_brain_audit_hardening_and_indexes.sql` (makes audit writes trigger-only and adds ownership indexes)
+16. `016_stage3_growth_operations.sql` (adds owner-scoped saved growth plans and business performance metrics)
 
 The current app still assumes one active workspace per account. Migration 004 deliberately preserves the existing unique-owner constraint; multi-workspace support must ship with workspace selection, membership, and matching RLS policies. Do not apply the legacy `workspace-single-owner.sql` script. It is a destructive historical script and is not part of the supported setup.
 
@@ -64,6 +65,16 @@ The previously reported Vercel failure was classified as `build-rate-limit`, whi
 - Append-only, owner-readable audit history for profile, product and memory changes; writes are performed by a private trigger function rather than client-submitted audit records
 - NEXA receives the shared Business Brain profile, active offers and confirmed memories as bounded context
 - All six pillar workspaces display and read the same shared business context
+
+
+
+## Stage 3 — Core Business Operations (in progress)
+- Growth Autopilot now generates and saves business-specific draft growth plans using the Business Brain, active offers and owner-entered performance metrics.
+- Generated plans include practical steps, success measures, assumptions to validate, risks and a first action. Missing business data is called out rather than fabricated.
+- Growth plan generation consumes the existing growth_autopilot feature allowance and platform AI guard before calling Gemini.
+- Owner-scoped business_growth_plans and business_metrics tables are introduced in migration 016.
+- Metrics are explicitly owner-entered in this first slice; connected analytics integrations are not claimed as available.
+- Plan generation does not publish content, spend money, contact customers or execute external actions.
 
 ## Current foundation
 - Public landing page
