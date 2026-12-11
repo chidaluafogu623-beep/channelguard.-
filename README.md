@@ -12,7 +12,7 @@ Copy `.env.example` to `.env.local` and provide:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
-- `GEMINI_MODEL` (defaults in code to `gemini-2.5-flash` if omitted)
+- `GEMINI_MODEL` (defaults in code to `gemini-3.5-flash-lite` if omitted)
 
 Never commit service-role keys or other secrets.
 
@@ -65,7 +65,7 @@ The previously reported Vercel failure was classified as `build-rate-limit`, whi
 - Responsive mobile navigation with direct links to the core workspace sections
 
 ## Not yet production-ready
-Account deletion and data export, final legal approval, payment processing and automatic subscription reconciliation are not yet complete. Growth plan assignment is currently an operator-controlled database action, not a live billing integration. The initial global AI request ceiling is 100/day. The USD cost ceiling remains inactive until current Gemini rates are configured in server environment variables and a daily USD cap is set in `platform_usage_controls`; the app uses a conservative preflight token estimate with a 25% buffer when rates are configured. The shared quota framework is in place, but future pillar endpoints must call `consume_channelguard_usage` before doing resource-consuming work; the six feature entitlements are defined now, not evidence that those six product workflows are already shipped. The Terms and Privacy pages are clearly marked drafts until the operator supplies verified legal identity, jurisdiction, contact, retention and processor details and approves the final wording. Do not advertise these as available until implemented and verified.
+Account deletion and data export, final legal approval, payment processing and automatic subscription reconciliation are not yet complete. Growth plan assignment is currently an operator-controlled database action, not a live billing integration. The initial global AI request ceiling is 100/day. The USD cost ceiling is enabled at $0.10 per UTC day. The server uses the published standard paid-tier Gemini 3.5 Flash-Lite rates ($0.30 input / $2.50 output per million tokens) and a conservative preflight token estimate with a 25% buffer. The global request ceiling is 100/day; the dollar ceiling may stop requests earlier. Rates must be reviewed when Google changes pricing. The shared quota framework is in place, but future pillar endpoints must call `consume_channelguard_usage` before doing resource-consuming work; the six feature entitlements are defined now, not evidence that those six product workflows are already shipped. The Terms and Privacy pages are clearly marked drafts until the operator supplies verified legal identity, jurisdiction, contact, retention and processor details and approves the final wording. Do not advertise these as available until implemented and verified.
 
 ## Validation
 The Stage 1 GitHub Actions workflow runs dependency audit, lint and production build checks on the pull request. Apply the ordered Supabase migrations before deploying. A successful CI build does not prove the live Supabase project, OAuth providers, email templates, redirect allowlist, or Vercel deployment settings are correct; those must be verified in the actual project environment.
