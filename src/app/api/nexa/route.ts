@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   const inputRate = inputRateRaw ? Number(inputRateRaw) : Number.NaN;
   const outputRate = outputRateRaw ? Number(outputRateRaw) : Number.NaN;
   const historyChars = (history ?? []).reduce((total, item) => total + (item.content?.length ?? 0), 0);
-  const estimatedInputTokens = 1800 + Math.ceil((message.length + historyChars + business.name.length + (business.description?.length ?? 0)) / 4);
+  const estimatedInputTokens = 1800 + Math.ceil((message.length + historyChars + businessBrainContext.length + business.name.length + (business.description?.length ?? 0)) / 4);
   const estimatedCostUsd = Number.isFinite(inputRate) && inputRate >= 0 && Number.isFinite(outputRate) && outputRate >= 0
     ? ((estimatedInputTokens * inputRate) + (800 * outputRate)) / 1_000_000 * 1.25
     : 0;
