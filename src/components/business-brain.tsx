@@ -18,7 +18,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
  const [error,setError]=useState("");
- const supabase=createClient();
+ const [supabase]=useState(()=>createClient());
  function patch(key:keyof Profile,value:string){setProfile(p=>({...p,[key]:value}));}
  async function saveProfile(e:React.FormEvent){e.preventDefault();setBusy("profile");setError("");setNotice("");
   const goals=goalsText.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,12);
