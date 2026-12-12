@@ -35,10 +35,10 @@ export async function middleware(request: NextRequest) {
   const isProtectedPage =
     pathname === "/dashboard" ||
     pathname === "/nexa" ||
+    pathname.startsWith("/business-brain") ||
     pathname.startsWith("/growthpilot") ||
     pathname.startsWith("/discover") ||
     pathname.startsWith("/partnerlink") ||
-    pathname.startsWith("/guardian") ||
     pathname.startsWith("/pulse") ||
     pathname.startsWith("/automation") ||
     pathname.startsWith("/settings");
