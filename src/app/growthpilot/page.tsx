@@ -8,7 +8,8 @@ export default async function GrowthPilotPage(){
  const [profile,products,metrics,store]=await Promise.all([
   supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id",business.id).maybeSingle(),
   supabase.from("business_products").select("id,name,description,product_type,price,currency,target_customer,status,url").eq("business_id",business.id).order("updated_at",{ascending:false}).limit(50),
-  supabase.from("business_metrics").select("id,metric_date,metric_key,metric_value,currency,source,note").eq("business_id",business.id).order("metric_date",{ascending:false}).limit(100)
+  supabase.from("business_metrics").select("id,metric_date,metric_key,metric_value,currency,source,note").eq("business_id",business.id).order("metric_date",{ascending:false}).limit(100),
+  supabase.from("business_store_intelligence").select("store_url,platform,connection_status,public_data,data_coverage,last_scanned_at").eq("business_id",business.id).maybeSingle()
  ]);
  if(profile.error||products.error||metrics.error||store.error)throw new Error("Growth Autopilot could not load business data.");
  return <WorkspaceNav email={user.email||"Account"}><main className="cg-dashboard cg-coming-page"><div className="cg-overline">PROACTIVE BUSINESS GROWTH</div><h1>Growth Autopilot</h1><p className="cg-coming-description">Business performance, opportunities, risks and next actions—organised from the information ChannelGuard actually has.</p><GrowthPilot businessId={business.id} businessName={business.name} profile={profile.data} products={products.data||[]} metrics={metrics.data||[]} storeData={store.data??null}/></main></WorkspaceNav>;
