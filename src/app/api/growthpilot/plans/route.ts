@@ -17,13 +17,13 @@ export async function POST(request: Request) {
  if(!businessId||objective.length<12||objective.length>2000)return NextResponse.json({error:"Describe a clear business goal (12–2,000 characters)."},{status:400});
  const {data:business}=await supabase.from("businesses").select("id,name,business_type,description").eq("id",businessId).eq("owner_id",user.id).maybeSingle();
  if(!business)return NextResponse.json({error:"Business not found."},{status:404});
- const [profile,offers,metrics]=await Promise.all([
+ const [profile,offers,metrics,memory]=await Promise.all([
   supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id",businessId).maybeSingle(),
   supabase.from("business_products").select("name,description,product_type,price,currency,target_customer").eq("business_id",businessId).eq("status","active").limit(12),
   supabase.from("business_metrics").select("metric_date,metric_key,metric_value,currency,note").eq("business_id",businessId).order("metric_date",{ascending:false}).limit(30)
  ]);
- if(profile.error||offers.error||metrics.error)return NextResponse.json({error:"Business context could not be loaded."},{status:503});
- const context=JSON.stringify({business,profile:profile.data,offers:offers.data,ownerEnteredMetrics:metrics.data});
+ if(profile.error||offers.error||metrics.error||memory.error)return NextResponse.json({error:"Business context could not be loaded."},{status:503});
+ const context=JSON.stringify({business,profile:profile.data,offers:offers.data,ownerEnteredMetrics:metrics.data,sharedBusinessBrainMemories:memory.data});
  const inputTokens=1500+Math.ceil((objective.length+context.length)/4);
  const inputRate=Number(process.env.GEMINI_INPUT_USD_PER_MILLION_TOKENS);
  const outputRate=Number(process.env.GEMINI_OUTPUT_USD_PER_MILLION_TOKENS);
