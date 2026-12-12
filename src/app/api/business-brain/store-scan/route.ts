@@ -16,7 +16,7 @@ function publicIp(ip:string){
  if(v===6){const x=ip.toLowerCase();return !(x==="::1"||x==="::"||x.startsWith("fc")||x.startsWith("fd")||x.startsWith("fe8")||x.startsWith("fe9")||x.startsWith("fea")||x.startsWith("feb")||x.startsWith("::ffff:"));}
  return false;
 }
-async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>{
+async function safeGet(raw:string):Promise<{url:string;html:string}>{
  let current=new URL(raw);const allowedOrigin=current.origin;
  for(let hop=0;hop<4;hop++){
   if(current.protocol!=="https:"||current.username||current.password||current.port&&current.port!=="443"||blockedHost(current.hostname))throw new Error("Only public HTTPS storefront pages are supported.");
