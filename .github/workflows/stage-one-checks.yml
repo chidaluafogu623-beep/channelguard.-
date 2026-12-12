@@ -1,4 +1,4 @@
-name: ChannelGuard foundation and Business Brain checks
+name: ChannelGuard app and Store Intelligence checks
 
 on:
   pull_request:
