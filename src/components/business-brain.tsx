@@ -14,7 +14,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const [products,setProducts]=useState(initialProducts);
  const [memories,setMemories]=useState(initialMemories);
  const [product,setProduct]=useState(blankProduct);
- const [memory,setMemory]=useState(blankMemory);
+ const [memory,setMemory]=useState(blankMemory);\n const [websiteUrl,setWebsiteUrl]=useState("");\n const [importing,setImporting]=useState(false);
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
  const [error,setError]=useState("");
@@ -27,7 +27,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
   setBusy("");if(result.error){setError("We couldn't save your business profile. Please retry.");return;}
   setProfile(p=>({...p,goals,marketing_channels}));setNotice("Business Brain profile saved.");
  }
- async function addProduct(e:React.FormEvent){e.preventDefault();setBusy("product");setError("");setNotice("");
+ async function importWebsite(e:React.FormEvent){e.preventDefault();setImporting(true);setError("");setNotice("");\n  try{const response=await fetch("/api/business-brain/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessId,url:websiteUrl})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Website import failed.");setNotice(data.note||"Website information added to ChannelGuard Business Brain.");setWebsiteUrl("");window.location.reload();}catch(err){setError(err instanceof Error?err.message:"Website import failed.");}finally{setImporting(false);}\n }\n async function addProduct(e:React.FormEvent){e.preventDefault();setBusy("product");setError("");setNotice("");
   const price=product.price.trim()===""?null:Number(product.price);
   if(price!==null&&(!Number.isFinite(price)||price<0)){setBusy("");setError("Enter a valid non-negative price.");return;}
   const result=await supabase.from("business_products").insert({business_id:businessId,owner_id:ownerId,...product,price}).select("id,name,description,product_type,price,currency,target_customer,status,url").single();
@@ -44,7 +44,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  return <div className="cg-brain-stack">
   <section className="cg-coming-panel cg-brain-intro"><div className="cg-overline">SHARED BUSINESS INTELLIGENCE</div><h2>{businessName}</h2><p>This is the shared source of truth for NEXA and ChannelGuard&apos;s six pillars. Only information you add or confirm is saved as business context.</p><div className="cg-brain-stats"><span><b>{products.length}</b> products & offers</span><span><b>{memories.filter(x=>x.is_active).length}</b> active memories</span><span><b>6</b> connected pillars</span></div></section>
   {notice&&<p className="cg-brain-notice" role="status">{notice}</p>}{error&&<p className="auth-message" role="alert">{error}</p>}
-  <section className="cg-coming-panel cg-brain-panel"><div className="cg-overline">01 · BUSINESS PROFILE</div><h2>What should ChannelGuard know?</h2><p>These details help the AI understand what you do, who you serve and what you are trying to achieve.</p>
+  <section className="cg-coming-panel cg-brain-panel"><div className="cg-overline">CONNECT YOUR BUSINESS</div><h2>Import your public website</h2><p>Give ChannelGuard a starting point by importing the public pages that describe your business and offers. This is free and does not require a Shopify, Selar or Meta subscription. You can also add products manually below.</p><form className="setup-form" onSubmit={importWebsite}><div className="auth-field"><label htmlFor="cg-business-website">Website or store URL</label><input id="cg-business-website" className="auth-input" type="url" required maxLength={2048} value={websiteUrl} onChange={e=>setWebsiteUrl(e.target.value)} placeholder="https://yourwebsite.com"/></div><button className="auth-submit" disabled={importing||!websiteUrl.trim()}>{importing?"Importing website…":"Import website into ChannelGuard"}</button></form><p className="cg-brain-footnote">Only public webpages are imported. Password-protected stores, private dashboards and customer records are not accessed. Review imported information and remove anything inaccurate.</p></section>\n    <section className="cg-coming-panel cg-brain-panel"><div className="cg-overline">01 · BUSINESS PROFILE</div><h2>What should ChannelGuard know?</h2><p>These details help the AI understand what you do, who you serve and what you are trying to achieve.</p>
    <form className="setup-form" onSubmit={saveProfile}>
     <div className="auth-field"><label>Industry</label><input className="auth-input" maxLength={120} value={profile.industry} onChange={e=>patch("industry",e.target.value)} placeholder="e.g. Digital publishing, fashion, software"/></div>
     <div className="auth-field"><label>Business model</label><input className="auth-input" maxLength={120} value={profile.business_model} onChange={e=>patch("business_model",e.target.value)} placeholder="e.g. Direct sales, subscriptions, affiliate commissions"/></div>
