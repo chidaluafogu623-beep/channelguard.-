@@ -1,0 +1,2 @@
+drop policy if exists "Anyone can discover published listings" on public.marketplace_listings;
+drop policy if exists "Authenticated users discover open partner opportunities" on public.partner_opportunities;
