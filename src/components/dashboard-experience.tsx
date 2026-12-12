@@ -37,7 +37,7 @@ function Greeting({ firstName }: { firstName: string }) {
 
 const pillars = [
   { name: "NEXA", descriptor: "Business intelligence", detail: "Your business-aware AI partner", icon: "sparkle", href: "/nexa", status: "Available", live: true },
-  { name: "GrowthPilot", descriptor: "Growth & acquisition", detail: "Turn insight into a growth plan", icon: "growth", href: "/growthpilot", status: "Available", live: true },
+  { name: "Growth Autopilot", descriptor: "Growth & acquisition", detail: "Turn insight into a growth plan", icon: "growth", href: "/growthpilot", status: "Available", live: true },
   { name: "Discover", descriptor: "Customer network", detail: "Put your offers in front of buyers", icon: "discover", href: "/discover", status: "Available", live: true },
   { name: "PartnerLink", descriptor: "Creator partnerships", detail: "Build your partner network", icon: "partner", href: "/partnerlink", status: "Available", live: true },
   { name: "Automation Centre", descriptor: "Business workflows", detail: "Automate approved repeatable work", icon: "settings", href: "/automation", status: "In development", live: false },
