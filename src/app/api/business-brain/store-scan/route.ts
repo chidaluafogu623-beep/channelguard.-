@@ -25,7 +25,7 @@ async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>
   const pinned=addresses[0];
   const result=await new Promise<{status:number;headers:import("node:http").IncomingHttpHeaders;body:string}>((resolve,reject)=>{
    const req=httpsRequest({protocol:"https:",hostname:current.hostname,servername:isIP(current.hostname)?undefined:current.hostname,method:"GET",path:current.pathname+current.search,headers:{"user-agent":"ChannelGuardStoreInspector/1.0 (+public storefront analysis)","accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5","accept-encoding":"identity"},timeout:9000,lookup:((_hostname:string,_opts:unknown,cb:(err:NodeJS.ErrnoException|null,address:string,family:number)=>void)=>cb(null,pinned.address,pinned.family)) as never},res=>{
-    const status=res.statusCode||0;const type=String(res.headers["content-type"]||"");let size=0;const chunks:Buffer[]=[];
+    const status=res.statusCode||0;let size=0;const chunks:Buffer[]=[];
     res.on("data",(chunk:Buffer)=>{size+=chunk.length;if(size>MAX_BYTES){req.destroy(new Error("Store page exceeds scan size limit."));return;}chunks.push(chunk);});
     res.on("end",()=>resolve({status,headers:res.headers,body:Buffer.concat(chunks).toString("utf8")}));
    });
