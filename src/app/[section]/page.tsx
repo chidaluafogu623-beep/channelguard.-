@@ -3,7 +3,7 @@ import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import {WorkspaceNav} from "@/components/workspace-nav";
 const sections:Record<string,{name:string;eyebrow:string;description:string;status:string;next:string[]}>={
- growthpilot:{name:"GrowthPilot",eyebrow:"GROWTH & CUSTOMER ACQUISITION",description:"A focused workspace for planning campaigns, improving your offer and building repeatable customer acquisition.",status:"In development",next:["Campaign planning and content studio","Channel experiments and performance tracking","Guided publishing workflows"]},
+ growthpilot:{name:"Growth Autopilot",eyebrow:"GROWTH & CUSTOMER ACQUISITION",description:"A focused workspace for planning campaigns, improving your offer and building repeatable customer acquisition.",status:"In development",next:["Campaign planning and content studio","Channel experiments and performance tracking","Guided publishing workflows"]},
  discover:{name:"Discover",eyebrow:"CUSTOMER MARKETPLACE",description:"A place for customers to discover products and services from businesses on ChannelGuard.",status:"In development",next:["Public business and product listings","Category discovery and search","Enquiries and listing insights"]},
  partnerlink:{name:"PartnerLink",eyebrow:"CREATOR & AFFILIATE NETWORK",description:"A workspace for connecting businesses with creators, publishers and partners who can help bring the right customers.",status:"In development",next:["Partner opportunity listings","Commission and campaign terms","Referral attribution and reporting"]},
 
