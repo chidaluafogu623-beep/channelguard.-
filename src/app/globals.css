@@ -622,3 +622,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cg-shared-context-panel>p{max-width:680px;color:#9FB0C8;font-size:12px;line-height:1.7}
 .cg-shared-context-panel .cg-primary-button{display:inline-flex;margin-top:14px}
 @media(max-width:760px){.cg-brain-intro,.cg-brain-panel{padding:18px 15px}.cg-brain-two-col{grid-template-columns:1fr;gap:0}.cg-brain-item{gap:8px;padding:11px}.cg-brain-text-button{font-size:9px}.cg-brain-stats{gap:7px}.cg-brain-stats span{font-size:9px}}
+
+/* Proactive Growth Autopilot chart */
+.cg-growth-bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:end;gap:7px;height:180px;padding:18px 4px 0;border-bottom:1px solid var(--line)}
+.cg-growth-bar-column{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.cg-growth-bar-column>span{display:block;width:100%;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#b9e8d2,#5e9f82);max-width:28px}
+.cg-growth-bar-column small{font-size:9px;color:var(--muted);white-space:nowrap;transform:translateY(3px)}
+.cg-brain-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:560px){.cg-growth-bars{gap:3px}.cg-growth-bar-column small{font-size:7px}.cg-brain-actions .cg-primary-button{width:100%;text-align:center}}
