@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Public JSON-LD and platform catalogue payloads are external, schema-variable data; every extracted field is validated before persistence. */
 import {NextRequest,NextResponse} from "next/server";
 import {lookup} from "node:dns/promises";
 import {isIP} from "node:net";
@@ -35,7 +36,7 @@ async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>
   }
   if(result.status<200||result.status>=300)throw new Error("Store page could not be read (HTTP "+result.status+").");
   const type=String(result.headers["content-type"]||"");if(!/text\/html|application\/xhtml\+xml|application\/xml|text\/xml|application\/json/i.test(type))throw new Error("The store did not return a readable public web page.");
-  return {url:current.toString(),html:result.body,type};
+  return {url:current.toString(),html:result.body};
  }
  throw new Error("Too many redirects while inspecting the store.");
 }
