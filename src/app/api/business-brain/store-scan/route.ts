@@ -17,7 +17,7 @@ function publicIp(ip:string){
  return false;
 }
 async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>{
- let current=new URL(raw);
+ let current=new URL(raw);const allowedOrigin=current.origin;
  for(let hop=0;hop<4;hop++){
   if(current.protocol!=="https:"||current.username||current.password||current.port&&current.port!=="443"||blockedHost(current.hostname))throw new Error("Only public HTTPS storefront pages are supported.");
   const addresses=isIP(current.hostname)?[{address:current.hostname,family:isIP(current.hostname)}]:await lookup(current.hostname,{all:true,verbatim:true});
@@ -32,7 +32,7 @@ async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>
    req.on("timeout",()=>req.destroy(new Error("Store page request timed out.")));req.on("error",reject);req.end();
   });
   if([301,302,303,307,308].includes(result.status)){
-   const location=result.headers.location;if(!location)throw new Error("Store redirected to an invalid address.");current=new URL(location,current);continue;
+   const location=result.headers.location;if(!location)throw new Error("Store redirected to an invalid address.");current=new URL(location,current);if(current.origin!==allowedOrigin)throw new Error("The store redirected outside its original domain; scan stopped for safety.");continue;
   }
   if(result.status<200||result.status>=300)throw new Error("Store page could not be read (HTTP "+result.status+").");
   const type=String(result.headers["content-type"]||"");if(!/text\/html|application\/xhtml\+xml|application\/xml|text\/xml|application\/json/i.test(type))throw new Error("The store did not return a readable public web page.");
@@ -64,6 +64,7 @@ export async function POST(req:NextRequest){
   const body=await req.json();const storeUrl=String(body?.url||"").trim();const parsed=new URL(storeUrl);
   if(parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.port&&parsed.port!=="443"||blockedHost(parsed.hostname))return NextResponse.json({error:"Enter a public HTTPS store URL."},{status:400});
   const {data:business}=await supabase.from("businesses").select("id,name").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(!business)return NextResponse.json({error:"Create your business workspace first."},{status:404});
+  const {data:previousScan}=await supabase.from("business_store_intelligence").select("last_scanned_at").eq("business_id",business.id).maybeSingle();if(previousScan?.last_scanned_at&&Date.now()-new Date(previousScan.last_scanned_at).getTime()<30000)return NextResponse.json({error:"Please wait 30 seconds before scanning this store again."},{status:429});
   const pages:string[]=[parsed.toString()];let sitemapCount=0;
   try{const sm=await safeGet(new URL("/sitemap.xml",parsed.origin).toString());for(const m of sm.html.matchAll(/<loc>([^<]+)<\/loc>/gi)){const u=new URL(decode(m[1]));if(u.origin===parsed.origin&&pages.length<MAX_PAGES){pages.push(u.toString());sitemapCount++;}}}catch{}
   const results:any[]=[];let home:any=null;
