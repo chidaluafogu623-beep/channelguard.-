@@ -2,6 +2,7 @@
 import {useState} from "react";
 import {StoreIntelligence} from "@/components/store-intelligence";
 import {SelarConnection} from "@/components/selar-connection";
+import {UniversalStoreConnections} from "@/components/universal-store-connections";
 import {createClient} from "@/lib/supabase/client";
 type Profile={industry:string;business_model:string;target_audience:string;customer_pain_points:string;value_proposition:string;goals:unknown;marketing_channels:string[];challenges:string};
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string;status:string;url:string};
@@ -49,6 +50,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  return <div className="cg-brain-stack">
   <section className="cg-coming-panel cg-brain-intro"><div className="cg-overline">SHARED BUSINESS INTELLIGENCE</div><h2>{businessName}</h2><p>This is the shared source of truth for NEXA and all ChannelGuard pillars. Only information you add or confirm is saved as business context.</p><div className="cg-brain-stats"><span><b>{products.length}</b> products & offers</span><span><b>{memories.filter(x=>x.is_active).length}</b> active memories</span><span><b>6</b> connected pillars</span></div></section>
   {notice&&<p className="cg-brain-notice" role="status">{notice}</p>}{error&&<p className="auth-message" role="alert">{error}</p>}
+  <UniversalStoreConnections/>
   <SelarConnection initialConnection={initialSelar} initialEvents={initialSelarEvents}/>
   <StoreIntelligence initialStore={initialStore}/>
     <section className="cg-coming-panel cg-brain-panel"><div className="cg-overline">01 · BUSINESS PROFILE</div><h2>What should ChannelGuard know?</h2><p>These details inform NEXA and every connected ChannelGuard tool about what you do, who you serve and what you are trying to achieve.</p>
