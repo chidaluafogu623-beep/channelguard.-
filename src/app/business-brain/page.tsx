@@ -12,7 +12,8 @@ export default async function BusinessBrainPage(){
  const [profileResult,productsResult,memoryResult,storeResult]=await Promise.all([
   supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id",business.id).maybeSingle(),
   supabase.from("business_products").select("id,name,description,product_type,price,currency,target_customer,status,url").eq("business_id",business.id).order("updated_at",{ascending:false}).limit(50),
-  supabase.from("business_context_memory").select("id,memory_type,content,importance,is_active,created_at").eq("business_id",business.id).order("importance",{ascending:false}).order("created_at",{ascending:false}).limit(100)
+  supabase.from("business_context_memory").select("id,memory_type,content,importance,is_active,created_at").eq("business_id",business.id).order("importance",{ascending:false}).order("created_at",{ascending:false}).limit(100),
+  supabase.from("business_store_intelligence").select("store_url,platform,connection_status,public_data,data_coverage,last_scanned_at").eq("business_id",business.id).maybeSingle()
  ]);
  if(profileResult.error||productsResult.error||memoryResult.error||storeResult.error)throw new Error("We couldn't load the Business Brain data.");
  const profile=profileResult.data??{industry:"",business_model:"",target_audience:"",customer_pain_points:"",value_proposition:"",goals:[],marketing_channels:[],challenges:""};
