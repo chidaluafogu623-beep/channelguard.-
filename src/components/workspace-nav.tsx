@@ -12,7 +12,7 @@ const items = [
   { label: "GrowthPilot", href: "/growthpilot", icon: "↗", group: "GROW" },
   { label: "Discover", href: "/discover", icon: "◈", group: "GROW" },
   { label: "PartnerLink", href: "/partnerlink", icon: "⌘", group: "GROW" },
-  { label: "Guardian", href: "/guardian", icon: "⬡", group: "OPERATE" },
+  { label: "Automation Centre", href: "/automation", icon: "⟳", group: "OPERATE" },
   { label: "Pulse", href: "/pulse", icon: "⌁", group: "OPERATE" },
   { label: "Automation", href: "/automation", icon: "⟳", group: "OPERATE" },
 ];
@@ -51,7 +51,7 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
       <Link href="/dashboard" className={pathname === "/dashboard" ? "is-active" : ""}><span>⌂</span><span>Overview</span></Link>
       <Link href="/nexa" className={pathname === "/nexa" ? "is-active" : ""}><span>✳</span><span>NEXA</span></Link>
       <Link href="/growthpilot" className={pathname.startsWith("/growthpilot") || pathname === "/discover" || pathname === "/partnerlink" ? "is-active" : ""}><span>↗</span><span>Grow</span></Link>
-      <Link href="/guardian" className={pathname.startsWith("/guardian") || pathname === "/pulse" || pathname.startsWith("/automation") ? "is-active" : ""}><span>⬡</span><span>Operate</span></Link>
+      <Link href="/guardian" className={pathname.startsWith("/automation") || pathname === "/pulse" ? "is-active" : ""}><span>⬡</span><span>Operate</span></Link>
     </nav>
   </div>;
 }
