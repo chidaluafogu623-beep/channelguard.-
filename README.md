@@ -1,6 +1,6 @@
 # CHANNELGUARD — Business Growth & Operations
 
-ChannelGuard is a business growth and operations workspace for online and service businesses. It combines a shared Business Brain with AI-assisted planning, customer discovery, partner acquisition and owner-entered performance tracking.
+ChannelGuard combines a shared Business Brain with AI-assisted planning, customer discovery, partner acquisition and owner-entered performance tracking.
 
 ## Requirements
 - Node.js 20.9+
@@ -12,38 +12,14 @@ Copy `.env.example` to `.env.local` and provide:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
-- `GEMINI_MODEL` (defaults in code if omitted)
+- `GEMINI_MODEL` (optional; code supplies a default)
 
-Never commit service-role keys or other secrets. Preview environments should use separate test Supabase credentials where possible.
+Never commit service-role keys or other secrets. Use a separate Supabase project for preview/testing where possible.
 
 ## Database setup
-For a fresh Supabase project, apply every SQL file in `supabase/migrations/` in numeric order:
-
-1. `001_initial_schema.sql`
-2. `002_nexa_messages.sql`
-3. `003_onboarding_completion.sql`
-4. `004_allow_multiple_workspaces.sql` (compatibility guard; preserves the current one-workspace constraint)
-5. `005_nexa_daily_usage_limit.sql`
-6. `006_secure_nexa_quota_rpc.sql`
-7. `007_enforce_current_workspace_contract.sql`
-8. `008_harden_rls_and_rpc_privileges.sql`
-9. `009_restore_business_defaults_and_updated_at.sql`
-10. `010_secure_nexa_quota_as_invoker.sql`
-11. `011_hybrid_usage_entitlements_and_platform_guard.sql`
-12. `012_explicitly_deny_direct_usage_table_access.sql`
-13. `013_index_plan_assignment_foreign_key.sql`
-14. `014_business_brain_trust_layer.sql`
-15. `015_business_brain_audit_hardening_and_indexes.sql`
-16. `016_stage3_growth_operations.sql`
-17. `017_customer_network_marketplace.sql`
-18. `018_customer_acquisition_exchange.sql`
-19. `019_stage3_workflow_write_hardening.sql`
-20. `020_stage3_inbox_transition_guards.sql`
+For a fresh project, apply every SQL file in `supabase/migrations/` in numeric order, from `001_initial_schema.sql` through `024_stage3_private_identifier_views.sql`. Migrations 016–024 implement and harden Stage 3. Migration 023 restores the authenticated schema usage needed by the usage-guard RPC after private-schema hardening. Migration 024 limits authenticated reads of internal owner identifiers and provides narrow security-invoker discovery views.
 
 Migration 004 intentionally preserves the current one-workspace-per-account contract. Multi-workspace support requires a complete workspace selector, membership model and corresponding RLS policies. Do not apply the legacy `workspace-single-owner.sql` script; it is a destructive historical artifact and is not part of the supported setup path.
-
-21. `021_stage3_submission_abuse_limits.sql` (adds basic daily limits for enquiries and partner applications)
-22. `022_restrict_anonymous_marketplace_listing_reads.sql` (blocks unauthenticated reads of listing rows and owner identifiers)
 
 ## Run locally
 ```bash
@@ -51,57 +27,55 @@ npm ci
 npm run dev
 ```
 
-## Product capabilities and current boundaries
+## Shipped capabilities
 
 ### Business Brain and NEXA
 - Structured business profile, product/offer catalogue and user-confirmed persistent memory.
 - NEXA uses bounded Business Brain context and recent conversation history.
 - Memory is user-entered/confirmed; NEXA does not silently persist facts.
-- Business context is owner-scoped and protected by RLS. Audit history is written by a private trigger function.
+- Business context is owner-scoped and protected by RLS; audit history is trigger-written.
 
 ### Growth Autopilot
-- Generates and saves business-specific draft growth plans using Business Brain data and available owner-entered metrics.
+- Generates and saves business-specific draft growth plans using Business Brain data and owner-entered metrics.
 - Plans include steps, success measures, assumptions, risks and a first action.
-- Uses the shared feature allowance and platform AI usage guard before the provider request.
+- Uses the shared feature allowance and platform AI usage guard.
 - Does not publish content, spend money, message customers or execute external actions.
 
 ### Customer Network
-- Owners explicitly publish selected active offers to a discoverable directory.
+- Owners explicitly publish selected active offers to an authenticated discovery directory.
 - Signed-in buyers can send enquiries.
 - Owners can review enquiries and update workflow status; submitted messages and identities are immutable.
-- Public listings contain offer information only; private Business Brain fields and owner IDs are not exposed.
+- Discovery uses a restricted view that omits internal owner and workspace identifiers.
 
 ### PartnerLink
-- Owners publish creator, affiliate, publisher and referral opportunities with clear compensation terms.
+- Owners publish creator, affiliate, publisher and referral opportunities with compensation terms.
 - Signed-in users can apply; opportunity owners can accept or reject applications.
 - Applicants can withdraw pending applications.
 - Submitted application content and identity are immutable.
+- Discovery uses a restricted view that omits internal owner and workspace identifiers.
 
 ### Pulse Analytics
 - Owners manually record business metrics with date, value, currency/unit and source notes.
-- Entries are explicitly owner-entered and are not independently verified or connected analytics.
-- Totals are limited to loaded records; values in different currencies must not be combined.
+- Entries are not independently verified or connected analytics.
+- Totals cover loaded records; values in different currencies must not be combined.
 
-### Other pillars
-Guardian and Automation Centre are still planned workspaces. The six permanent pillar entitlements do not mean all six workflows are shipped. External integrations, scheduled automation execution and permissioned external actions remain future work.
+## Stage 3 boundaries
+Stage 3 delivers Growth Autopilot, Pulse Analytics, Customer Network and PartnerLink as owner-operated workflows. Customer enquiries and partner applications are recorded in ChannelGuard, but replies, payments, commissions and external fulfilment happen outside the platform. No automated campaign publishing, ad spending, customer messaging, scheduled automation execution, or external integrations are included in this release.
 
-## Deployment (Vercel)
-- Keep the project root at the repository root and use the Next.js framework preset.
-- Use Node.js 20.x or newer supported by the deployed Next.js release.
-- Configure all required environment variables in Preview and Production separately.
-- Apply all twenty-two ordered migrations to the intended Supabase environment before using Stage 3 database workflows.
-- Configure Supabase Site URL and exact `/auth/callback` redirect URLs for each environment.
-- If Google sign-in is enabled, configure the provider and its Supabase callback URL.
-- Test signup, email confirmation, login, password recovery, workspace creation, profile/product/memory save, NEXA, growth plan generation, metric entry, offer publishing/enquiry, partner application/review, and sign-out using separate owner and buyer test accounts.
+The wider six-pillar product vision is not fully shipped: Guardian and Automation Centre remain future workspaces. Do not describe all six pillars as live features.
 
-## Security and release checklist
-- RLS must isolate owner data; public access is limited to intentionally published marketplace offers and open partner opportunities.
-- Do not expose Supabase service-role credentials to the browser.
-- Keep all user-submitted public content subject to moderation and abuse controls before opening the directory broadly.
-- Add rate limits, spam reporting, block/report workflows and abuse review before scaling public marketplace traffic.
-- Configure and verify Gemini request and cost ceilings; review model pricing when the provider changes rates.
-- Account deletion/data export, final legal review, payment processing, automatic subscription reconciliation and full external integration permissions are not yet complete.
-- Terms and Privacy pages remain drafts until verified legal identity, jurisdiction, contact, retention and processor details are supplied and approved.
+## Deployment and verification
+- Vercel production must use the repository root and Next.js preset.
+- Configure Supabase and Gemini environment variables in Production and Preview separately.
+- Configure Supabase Site URL and exact `/auth/callback` redirect URLs.
+- Run authenticated end-to-end tests with separate owner and buyer accounts: signup/login, onboarding, Business Brain save, NEXA, Growth Autopilot generation, Pulse metric entry, offer publish/pause, buyer enquiry, owner inbox status update, partner opportunity publish/pause, application submit, owner accept/reject, applicant withdrawal and sign-out.
+- Verify owner isolation and discovery views with both accounts. A successful build or an admin SQL check is not a substitute for browser testing with real authenticated sessions.
 
-## Validation
-GitHub Actions runs dependency audit, lint and production build checks. A successful CI build does not prove live Supabase policies, OAuth providers, email templates, redirect allowlists, environment variables or user journeys. Run authenticated end-to-end tests against a dedicated test environment before production release.
+## Security and operational limits
+- RLS isolates owner data. Only intentionally published offers and open partner opportunities appear in authenticated discovery views.
+- Basic submission limits exist: 10 enquiries/day and 5 partner applications/day, plus one enquiry per listing per 24 hours.
+- Public user-generated content still needs moderation, spam reporting, blocking and abuse review before broad marketplace growth.
+- Configure and verify Gemini request and cost ceilings; the platform daily request limit is active, but the USD daily cost ceiling remains inactive until a numeric limit is configured.
+- Account deletion/data export, payment processing, automatic subscription reconciliation and full external integration permissions are not yet complete.
+- Terms and Privacy pages remain drafts until legal identity, jurisdiction, contact, retention and processor details are reviewed.
+
