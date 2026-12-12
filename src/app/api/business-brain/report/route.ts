@@ -36,6 +36,16 @@ function makeReport(input:{business:{name:string;business_type:string|null;descr
  return {schema_version:1,generated_at:now.toISOString(),business:{name:business.name,industry:text(profile?.industry)||business.business_type||"Not provided",business_model:text(profile?.business_model)||"Not provided"},health:performance,audience:{segments,evidence,limitations:"No demographic, customer-level or market research is assumed unless it exists in connected records."},advertising:adPlan,diagnosis:{known_offers:active.length,recorded_store_events:events.length,recorded_metrics:metrics.length,active_memories:memories.length,data_gaps:gaps},prioritized_actions:actions,source_summary:{profile_available:!!profile,active_products:active.length,store_scan_available:!!store?.last_scanned_at,store_platform:store?.platform||null,selar_events:events.length,metrics:metrics.length}};
 }
 
+export async function GET(request:Request){
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
+ const businessId=new URL(request.url).searchParams.get("businessId")||"";
+ if(!/^[0-9a-f-]{36}$/i.test(businessId))return NextResponse.json({error:"Invalid business workspace."},{status:400});
+ const {data:business}=await supabase.from("businesses").select("id").eq("id",businessId).eq("owner_id",user.id).maybeSingle();if(!business)return NextResponse.json({error:"Business workspace not found."},{status:404});
+ const {data,error}=await supabase.from("business_brain_reports").select("id,generated_at,report").eq("business_id",businessId).eq("owner_id",user.id).eq("report_type","business_diagnosis").order("generated_at",{ascending:false}).limit(1).maybeSingle();
+ if(error)return NextResponse.json({error:"Saved Business Brain report could not be loaded."},{status:503});
+ return NextResponse.json({report:data?.report??null,reportId:data?.id??null,generatedAt:data?.generated_at??null});
+}
+
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in to generate a Business Brain report."},{status:401});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
