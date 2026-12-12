@@ -4,12 +4,12 @@ import {useMemo} from "react";
 type Metric={id:string;metric_date:string;metric_key:string;metric_value:number;currency:string;source:string;note:string};
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string;status:string;url:string};
 type Profile={industry:string;business_model:string;target_audience:string;customer_pain_points:string;value_proposition:string;goals:unknown;marketing_channels:string[];challenges:string}|null;
-type StoreIntel={store_url:string;platform:string;connection_status:string;public_data:any;data_coverage:Record<string,boolean>;last_scanned_at:string|null}|null;
+type StoreIntel={store_url:string;platform:string;connection_status:string;public_data:{products?:Array<{name?:string}>};data_coverage:Record<string,boolean>;last_scanned_at:string|null}|null;
 type Signal={level:"priority"|"watch"|"opportunity";title:string;detail:string;action:string;href:string};
 const sum=(rows:Metric[],key:string)=>rows.filter(x=>x.metric_key===key).reduce((n,x)=>n+Number(x.metric_value),0);
 const money=(v:number,c:string)=>new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:0}).format(v);
 function start(days:number){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-days);return d;}
-export function GrowthPilot({businessId,businessName,profile,products,metrics,storeData}:{businessId:string;businessName:string;profile:Profile;products:Product[];metrics:Metric[];storeData:StoreIntel}){
+export function GrowthPilot({businessName,profile,products,metrics,storeData}:{businessName:string;profile:Profile;products:Product[];metrics:Metric[];storeData:StoreIntel}){
  const data=useMemo(()=>{
   const now=new Date(),cut=start(30),prior=start(60),recent=metrics.filter(x=>new Date(x.metric_date+"T00:00:00")>=cut),previous=metrics.filter(x=>{const d=new Date(x.metric_date+"T00:00:00");return d>=prior&&d<cut;});
   const revenue=recent.filter(x=>x.metric_key==="revenue"),currencies=[...new Set(revenue.map(x=>x.currency))];
