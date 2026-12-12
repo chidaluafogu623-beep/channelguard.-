@@ -43,6 +43,7 @@ For a fresh Supabase project, apply every SQL file in `supabase/migrations/` in 
 Migration 004 intentionally preserves the current one-workspace-per-account contract. Multi-workspace support requires a complete workspace selector, membership model and corresponding RLS policies. Do not apply the legacy `workspace-single-owner.sql` script; it is a destructive historical artifact and is not part of the supported setup path.
 
 21. `021_stage3_submission_abuse_limits.sql` (adds basic daily limits for enquiries and partner applications)
+22. `022_restrict_anonymous_marketplace_listing_reads.sql` (blocks unauthenticated reads of listing rows and owner identifiers)
 
 ## Run locally
 ```bash
@@ -88,7 +89,7 @@ Guardian and Automation Centre are still planned workspaces. The six permanent p
 - Keep the project root at the repository root and use the Next.js framework preset.
 - Use Node.js 20.x or newer supported by the deployed Next.js release.
 - Configure all required environment variables in Preview and Production separately.
-- Apply all twenty-one ordered migrations to the intended Supabase environment before using Stage 3 database workflows.
+- Apply all twenty-two ordered migrations to the intended Supabase environment before using Stage 3 database workflows.
 - Configure Supabase Site URL and exact `/auth/callback` redirect URLs for each environment.
 - If Google sign-in is enabled, configure the provider and its Supabase callback URL.
 - Test signup, email confirmation, login, password recovery, workspace creation, profile/product/memory save, NEXA, growth plan generation, metric entry, offer publishing/enquiry, partner application/review, and sign-out using separate owner and buyer test accounts.
