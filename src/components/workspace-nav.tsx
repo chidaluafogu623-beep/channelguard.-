@@ -50,7 +50,7 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
       <Link href="/dashboard" className={pathname === "/dashboard" ? "is-active" : ""}><span>⌂</span><span>Overview</span></Link>
       <Link href="/nexa" className={pathname === "/nexa" ? "is-active" : ""}><span>✳</span><span>NEXA</span></Link>
       <Link href="/growthpilot" className={pathname.startsWith("/growthpilot") || pathname === "/discover" || pathname === "/partnerlink" ? "is-active" : ""}><span>↗</span><span>Grow</span></Link>
-      <Link href="/guardian" className={pathname.startsWith("/automation") || pathname === "/pulse" ? "is-active" : ""}><span>⬡</span><span>Operate</span></Link>
+      <Link href="/automation" className={pathname.startsWith("/automation") || pathname === "/pulse" ? "is-active" : ""}><span>⟳</span><span>Operate</span></Link>
     </nav>
   </div>;
 }
