@@ -9,7 +9,7 @@ const items = [
   { label: "Overview", href: "/dashboard", icon: "⌂", group: "WORKSPACE" },
   { label: "NEXA", href: "/nexa", icon: "✳", group: "WORKSPACE" },
   { label: "Business Brain", href: "/business-brain", icon: "◉", group: "WORKSPACE" },
-  { label: "GrowthPilot", href: "/growthpilot", icon: "↗", group: "GROW" },
+  { label: "Growth Autopilot", href: "/growthpilot", icon: "↗", group: "GROW" },
   { label: "Discover", href: "/discover", icon: "◈", group: "GROW" },
   { label: "PartnerLink", href: "/partnerlink", icon: "⌘", group: "GROW" },
   { label: "Automation Centre", href: "/automation", icon: "⟳", group: "OPERATE" },
