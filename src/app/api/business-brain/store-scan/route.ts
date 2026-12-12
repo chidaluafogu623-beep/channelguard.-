@@ -34,7 +34,7 @@ async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>
    const location=result.headers.location;if(!location)throw new Error("Store redirected to an invalid address.");current=new URL(location,current);continue;
   }
   if(result.status<200||result.status>=300)throw new Error("Store page could not be read (HTTP "+result.status+").");
-  const type=String(result.headers["content-type"]||"");if(!/text\/html|application\/xhtml\+xml|application\/xml|text\/xml/i.test(type))throw new Error("The store did not return a readable public web page.");
+  const type=String(result.headers["content-type"]||"");if(!/text\/html|application\/xhtml\+xml|application\/xml|text\/xml|application\/json/i.test(type))throw new Error("The store did not return a readable public web page.");
   return {url:current.toString(),html:result.body,type};
  }
  throw new Error("Too many redirects while inspecting the store.");
@@ -55,7 +55,7 @@ function extract(html:string,url:string){
  const policies=links.filter(x=>/shipping|delivery|refund|return|privacy|terms|contact|about/i.test(x.url+" "+x.label)).slice(0,20);
  const collections=links.filter(x=>/collection|category|catalog|shop|product/i.test(x.url+" "+x.label)).slice(0,30);
  const productLinks=links.filter(x=>/product|item/i.test(x.url+" "+x.label)).slice(0,35);
- return {store:{name:String(org?.name||meta("og:site_name")||title).slice(0,180),description:String(org?.description||description).slice(0,1200),logo:org?.logo?.url||org?.logo||meta("og:image")||null,email:org?.email||null,telephone:org?.telephone||null,address:org?.address||null,canonical},products,policies,collections,productLinks,visibleText:clean(html).slice(0,5000),jsonLdTypes:flat.map(x=>x["@type"]).filter(Boolean).slice(0,30)};
+ return {store:{name:String(org?.name||meta("og:site_name")||title).slice(0,180),description:String(org?.description||description).slice(0,1200),logo:org?.logo?.url||org?.logo||meta("og:image")||null,email:org?.email||null,telephone:org?.telephone||null,address:org?.address||null,canonical},products,policies,collections,productLinks,visibleText:clean(html).slice(0,5000),jsonLdTypes:flat.map(x=>x["@type"]).filter(Boolean).slice(0,30),platformHint:/cdn\\.shopify\\.com|Shopify\\.theme|shopify-section/i.test(html)?"shopify":/woocommerce/i.test(html)?"woocommerce":"unknown"};
 }
 export async function POST(req:NextRequest){
  try{
@@ -70,7 +70,7 @@ export async function POST(req:NextRequest){
    try{const fetched=page===parsed.toString()?await safeGet(page):await safeGet(page);const data=extract(fetched.html,fetched.url);if(!home)home=data;results.push({url:fetched.url,title:data.store.name,description:data.store.description,products:data.products,policies:data.policies,collections:data.collections,productLinks:data.productLinks,visibleText:data.visibleText,jsonLdTypes:data.jsonLdTypes});}catch{}
   }
   if(!home)throw new Error("ChannelGuard could not inspect this public storefront. Check the URL or try again later.");
-  let platform=/myshopify\\.com|cdn\\.shopify\\.com|Shopify\\.theme/i.test(results.map(x=>x.visibleText).join(" "))?"shopify":/woocommerce|wp-content\\/plugins\\/woocommerce/i.test(results.map(x=>x.visibleText).join(" "))?"woocommerce":"unknown";
+  let platform=/myshopify\.com/i.test(parsed.hostname)? "shopify":(results.some(x=>x.platformHint==="shopify")?"shopify":results.some(x=>x.platformHint==="woocommerce")?"woocommerce":"unknown");
   let platformProducts:any[]=[];
   if(platform==="shopify"){try{const feed=await safeGet(new URL("/products.json?limit=250",parsed.origin).toString());const json=JSON.parse(feed.html);platformProducts=(json.products||[]).slice(0,250).map((p:any)=>({name:String(p.title||"").slice(0,180),description:clean(String(p.body_html||"")).slice(0,1000),url:new URL("/products/"+p.handle,parsed.origin).toString(),image:p.images?.[0]?.src||null,sku:p.variants?.[0]?.sku||null,price:p.variants?.[0]?.price||null,currency:null,availability:p.variants?.some((v:any)=>v.available)?"available":"availability_unknown"})).filter((p:any)=>p.name);}catch{}}
   if(platform==="woocommerce"){try{const feed=await safeGet(new URL("/wp-json/wc/store/v1/products?per_page=100",parsed.origin).toString());const json=JSON.parse(feed.html);platformProducts=(Array.isArray(json)?json:[]).slice(0,100).map((p:any)=>({name:String(p.name||"").slice(0,180),description:clean(String(p.description||"")).slice(0,1000),url:p.permalink||null,image:p.images?.[0]?.src||null,sku:null,price:p.prices?.price?String(Number(p.prices.price)/Math.pow(10,Number(p.prices.currency_minor_unit||2))):null,currency:p.prices?.currency_code||null,availability:p.is_in_stock?"available":"out_of_stock"})).filter((p:any)=>p.name);}catch{}}
