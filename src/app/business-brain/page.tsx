@@ -1,0 +1,20 @@
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import {WorkspaceNav} from "@/components/workspace-nav";
+import {BusinessBrain} from "@/components/business-brain";
+export default async function BusinessBrainPage(){
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)redirect("/login");
+ const {data:business,error:businessError}=await supabase.from("businesses").select("id,name,owner_id").eq("owner_id",user.id).maybeSingle();
+ if(businessError)throw new Error("We couldn't load your business workspace.");
+ if(!business)redirect("/onboarding");
+ const [profileResult,productsResult,memoryResult]=await Promise.all([
+  supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id",business.id).maybeSingle(),
+  supabase.from("business_products").select("id,name,description,product_type,price,currency,target_customer,status,url").eq("business_id",business.id).order("updated_at",{ascending:false}).limit(50),
+  supabase.from("business_context_memory").select("id,memory_type,content,importance,is_active,created_at").eq("business_id",business.id).order("importance",{ascending:false}).order("created_at",{ascending:false}).limit(100)
+ ]);
+ if(profileResult.error||productsResult.error||memoryResult.error)throw new Error("We couldn't load the Business Brain data.");
+ const profile=profileResult.data??{industry:"",business_model:"",target_audience:"",customer_pain_points:"",value_proposition:"",goals:[],marketing_channels:[],challenges:""};
+ return <WorkspaceNav email={user.email||"Account"}><main className="cg-dashboard cg-coming-page cg-business-brain-page"><div className="cg-overline">CHANNELGUARD · SHARED INTELLIGENCE</div><h1>Business Brain</h1><p className="cg-coming-description">One reliable business context shared by NEXA and all six ChannelGuard pillars.</p><BusinessBrain businessId={business.id} ownerId={user.id} businessName={business.name} initialProfile={profile} initialProducts={productsResult.data??[]} initialMemories={memoryResult.data??[]}/></main></WorkspaceNav>;
+}
