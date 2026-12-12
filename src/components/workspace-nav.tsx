@@ -6,9 +6,8 @@ import { useState } from "react";
 import { SignOutButton } from "@/components/signout-button";
 
 const items = [
-  { label: "Overview", href: "/dashboard", icon: "⌂", group: "WORKSPACE" },
+  { label: "Business Brain", href: "/dashboard", icon: "◉", group: "WORKSPACE" },
   { label: "NEXA", href: "/nexa", icon: "✳", group: "WORKSPACE" },
-  { label: "Business Brain", href: "/business-brain", icon: "◉", group: "WORKSPACE" },
   { label: "Growth Autopilot", href: "/growthpilot", icon: "↗", group: "GROW" },
   { label: "Discover", href: "/discover", icon: "◈", group: "GROW" },
   { label: "PartnerLink", href: "/partnerlink", icon: "⌘", group: "GROW" },
@@ -41,13 +40,13 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
     {open && <button className="cg-scrim" aria-label="Close navigation" onClick={() => setOpen(false)}/>}
     <div className="cg-main">
       <header className="cg-topbar">
-        <div className="cg-top-left"><button className="cg-menu-trigger" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setOpen(!open); else setCollapsed(!collapsed); }} aria-label="Toggle navigation"><span>•••</span></button><button className="cg-collapse-trigger" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar">☷</button><span className="cg-breadcrumb">Workspace <span>/</span> {items.find(i => i.href === pathname)?.label || (pathname === "/settings" ? "Settings" : pathname === "/business-brain" ? "Business Brain" : "Overview")}</span></div>
+        <div className="cg-top-left"><button className="cg-menu-trigger" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setOpen(!open); else setCollapsed(!collapsed); }} aria-label="Toggle navigation"><span>•••</span></button><button className="cg-collapse-trigger" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar">☷</button><span className="cg-breadcrumb">Workspace <span>/</span> {items.find(i => i.href === pathname)?.label || (pathname === "/settings" ? "Settings" : "Workspace")}</span></div>
         <div className="cg-top-actions"><Link href="/nexa" className="cg-search-trigger">✳ <span>Ask NEXA</span></Link><span className="cg-top-avatar">{(email[0] || "U").toUpperCase()}</span></div>
       </header>
       <div className="cg-content">{children}</div>
     </div>
     <nav className="cg-mobile-bottom-nav" aria-label="Main navigation">
-      <Link href="/dashboard" className={pathname === "/dashboard" ? "is-active" : ""}><span>⌂</span><span>Overview</span></Link>
+      <Link href="/dashboard" className={pathname === "/dashboard" ? "is-active" : ""}><span>◉</span><span>Brain</span></Link>
       <Link href="/nexa" className={pathname === "/nexa" ? "is-active" : ""}><span>✳</span><span>NEXA</span></Link>
       <Link href="/growthpilot" className={pathname.startsWith("/growthpilot") || pathname === "/discover" || pathname === "/partnerlink" ? "is-active" : ""}><span>↗</span><span>Grow</span></Link>
       <Link href="/automation" className={pathname.startsWith("/automation") || pathname === "/pulse" ? "is-active" : ""}><span>⟳</span><span>Operate</span></Link>
