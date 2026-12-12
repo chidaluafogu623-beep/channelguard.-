@@ -84,13 +84,13 @@ export function DashboardExperience({ firstName, businessName, businessType, bus
       <article className="cg-v3-nexa">
         <div className="cg-v3-nexa-orbit cg-v3-orbit-one"/><div className="cg-v3-nexa-orbit cg-v3-orbit-two"/>
         <div className="cg-v3-nexa-top"><span className="cg-v3-nexa-symbol"><Icon name="sparkle" size={19}/></span><span>CHANNELGUARD INTELLIGENCE</span><i><b/> ONLINE</i></div>
-        <div className="cg-v3-nexa-content"><span className="cg-v3-kicker">MEET YOUR BUSINESS PARTNER</span><h2>Think clearer.<br/><em>Move smarter.</em></h2><p>NEXA understands your business, helps uncover what is holding it back, and turns your next decision into a practical plan.</p><Link href="/nexa">Open NEXA <Icon name="arrow" size={15}/></Link></div>
+        <div className="cg-v3-nexa-content"><span className="cg-v3-kicker">MEET YOUR BUSINESS PARTNER</span><h2>Think clearer.<br/><em>Move smarter.</em></h2><p>NEXA understands your business, helps uncover what is holding it back, and turns your next decision into a practical plan.</p><Link href="/nexa">Open NEXA <Icon name="arrow" size={15}/></Link><div className="cg-v3-prompts"><span>START WITH A QUESTION</span><Link href="/nexa?prompt=What%20should%20I%20focus%20on%20this%20week%3F">What should I focus on this week?</Link><Link href="/nexa?prompt=Help%20me%20plan%20my%20next%20campaign.">Plan my next campaign</Link></div></div>
         <div className="cg-v3-nexa-foot"><span>BUSINESS-AWARE</span><span>PRIVATE TO YOUR WORKSPACE</span></div>
       </article>
 
       <article className="cg-v3-setup">
         <div className="cg-v3-setup-head"><div><span className="cg-v3-kicker">YOUR STARTING POINT</span><h2>Build your foundation</h2><p>A few essentials will help ChannelGuard work smarter with you.</p></div><span className="cg-v3-setup-count">{String(complete).padStart(2,"0")}<small> / {String(setupSteps.length).padStart(2,"0")}</small></span></div>
-        <div className="cg-v3-progress"><span style={{width: (complete / setupSteps.length * 100) + "%"}}/></div>
+        <div className="cg-v3-progress" role="progressbar" aria-label="Workspace foundation progress" aria-valuemin={0} aria-valuemax={setupSteps.length} aria-valuenow={complete}><span style={{width: (complete / setupSteps.length * 100) + "%"}}/></div>
         <div className="cg-v3-steps">{setupSteps.map((step,index)=><Link href={step.href} key={step.label} className={step.done ? "is-complete" : ""}><span className="cg-v3-step-index">{step.done ? <Icon name="check" size={13}/> : String(index+1).padStart(2,"0")}</span><span><strong>{step.label}</strong><small>{step.note}</small></span><Icon name="arrow" size={15}/></Link>)}</div>
       </article>
     </section>
