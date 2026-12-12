@@ -40,7 +40,7 @@ const pillars = [
   { name: "GrowthPilot", descriptor: "Growth & acquisition", detail: "Turn insight into a growth plan", icon: "growth", href: "/growthpilot", status: "Available", live: true },
   { name: "Discover", descriptor: "Customer network", detail: "Put your offers in front of buyers", icon: "discover", href: "/discover", status: "Available", live: true },
   { name: "PartnerLink", descriptor: "Creator partnerships", detail: "Build your partner network", icon: "partner", href: "/partnerlink", status: "Available", live: true },
-  { name: "Guardian", descriptor: "Business oversight", detail: "Keep track of business health", icon: "shield", href: "/guardian", status: "In development", live: false },
+  { name: "Automation Centre", descriptor: "Business workflows", detail: "Automate approved repeatable work", icon: "settings", href: "/automation", status: "In development", live: false },
   { name: "Pulse", descriptor: "Analytics & insights", detail: "Understand the numbers that matter", icon: "pulse", href: "/pulse", status: "Available", live: true },
 ];
 
@@ -77,7 +77,7 @@ export function DashboardExperience({ firstName, businessName, businessType, bus
       <article className="cg-v3-metric"><div><span>Revenue</span><i><Icon name="revenue" size={17}/></i></div><strong>—</strong><small>Connect a sales channel to track income.</small><Link href="/settings">Connect source <Icon name="arrow" size={12}/></Link></article>
       <article className="cg-v3-metric"><div><span>Customers</span><i><Icon name="customers" size={17}/></i></div><strong>—</strong><small>Understand the people behind your sales.</small><Link href="/discover">Explore network <Icon name="arrow" size={12}/></Link></article>
       <article className="cg-v3-metric"><div><span>Products & offers</span><i><Icon name="products" size={17}/></i></div><strong>—</strong><small>Build your offer catalogue and get organised.</small><Link href="/business-brain">Manage offers <Icon name="arrow" size={12}/></Link></article>
-      <article className="cg-v3-metric cg-v3-health"><div><span>Growth health</span><i><Icon name="health" size={17}/></i></div><strong className="cg-v3-health-value">Not assessed</strong><small>Establish a baseline with NEXA.</small><Link href="/nexa?prompt=Assess%20my%20business%20growth%20health.">Run assessment <Icon name="arrow" size={12}/></Link></article>
+      <article className="cg-v3-metric cg-v3-health"><div><span>Growth health</span><i><Icon name="health" size={17}/></i></div><strong className="cg-v3-health-value">Not assessed</strong><small>Proactive signals from Growth Autopilot.</small><Link href="/growthpilot">Open Growth Autopilot <Icon name="arrow" size={12}/></Link></article>
     </section>
 
     <section className="cg-v3-feature-grid">
