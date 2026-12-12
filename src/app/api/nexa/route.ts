@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     supabase.from("business_context_memory").select("memory_type,content,importance").eq("business_id", businessId).eq("is_active", true).order("importance", { ascending: false }).order("updated_at", { ascending: false }).limit(20),
     supabase.from("business_store_intelligence").select("store_url,platform,connection_status,public_data,data_coverage,last_scanned_at").eq("business_id", businessId).maybeSingle(),
     supabase.from("business_metrics").select("metric_date,metric_key,metric_value,currency,source,note").eq("business_id", businessId).order("metric_date", { ascending: false }).limit(100),
-    supabase.from("selar_store_events").select("event_type,product_name,amount,currency,occurred_at").eq("business_id", businessId).order("occurred_at", { ascending: false }).limit(200)
+    supabase.from("selar_store_events").select("event_type,product_name,amount,currency,occurred_at").eq("business_id", businessId).order("occurred_at", { ascending: false }).limit(200),
+    supabase.from("business_brain_reports").select("report,generated_at").eq("business_id",businessId).eq("owner_id",user.id).eq("report_type","business_diagnosis").order("generated_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   if (profileResult.error || productsResult.error || memoryResult.error || storeResult.error || metricsResult.error || selarEventsResult.error) {
     console.error("NEXA Business Brain context load failed:", profileResult.error?.message, productsResult.error?.message, memoryResult.error?.message, storeResult.error?.message, metricsResult.error?.message, selarEventsResult.error?.message);
@@ -57,7 +58,8 @@ export async function POST(request: Request) {
     "User-confirmed persistent memories: " + (memoryResult.data || []).map(item => "[" + item.memory_type + ", importance " + item.importance + "] " + item.content).join("; "),
     "Connected store scan (public catalogue data, not sales proof): " + JSON.stringify(storeResult.data ? { url: storeResult.data.store_url, platform: storeResult.data.platform, status: storeResult.data.connection_status, products: storeResult.data.public_data?.products, coverage: storeResult.data.data_coverage, scannedAt: storeResult.data.last_scanned_at } : null),
     "Recent verified business metric records (latest 100): " + JSON.stringify(metricsResult.data || []),
-    "Recent connected Selar events (latest 200; missing amounts must remain unknown): " + JSON.stringify(selarEventsResult.data || []),\n    "Latest saved Business Brain diagnosis (structured report; treat audience suggestions as hypotheses unless backed by evidence): " + JSON.stringify((await supabase.from("business_brain_reports").select("report,generated_at").eq("business_id",businessId).eq("owner_id",user.id).eq("report_type","business_diagnosis").order("generated_at",{ascending:false}).limit(1).maybeSingle()).data || null)
+    "Recent connected Selar events (latest 200; missing amounts must remain unknown): " + JSON.stringify(selarEventsResult.data || []),
+    "Latest saved Business Brain diagnosis (structured report; treat audience suggestions as hypotheses unless backed by evidence): " + JSON.stringify(brainReportResult.data || null)
   ].join("\n").slice(0, 14000);
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
