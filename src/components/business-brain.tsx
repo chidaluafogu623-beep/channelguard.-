@@ -29,7 +29,10 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
   setBusy("");if(result.error){setError("We couldn't save your business profile. Please retry.");return;}
   setProfile(p=>({...p,goals,marketing_channels}));setNotice("Business Brain profile saved.");
  }
- async function importWebsite(e:React.FormEvent){e.preventDefault();setImporting(true);setError("");setNotice("");\n  try{const response=await fetch("/api/business-brain/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessId,url:websiteUrl})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Website import failed.");setNotice(data.note||"Website information added to ChannelGuard Business Brain.");setWebsiteUrl("");window.location.reload();}catch(err){setError(err instanceof Error?err.message:"Website import failed.");}finally{setImporting(false);}\n }\n async function addProduct(e:React.FormEvent){e.preventDefault();setBusy("product");setError("");setNotice("");
+ async function importWebsite(e:React.FormEvent){e.preventDefault();setImporting(true);setError("");setNotice("");
+  try{const response=await fetch("/api/business-brain/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessId,url:websiteUrl})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Website import failed.");setNotice(data.note||"Website information added to ChannelGuard Business Brain.");setWebsiteUrl("");window.location.reload();}catch(err){setError(err instanceof Error?err.message:"Website import failed.");}finally{setImporting(false);}
+ }
+ async function addProduct(e:React.FormEvent){e.preventDefault();setBusy("product");setError("");setNotice("");
   const price=product.price.trim()===""?null:Number(product.price);
   if(price!==null&&(!Number.isFinite(price)||price<0)){setBusy("");setError("Enter a valid non-negative price.");return;}
   const result=await supabase.from("business_products").insert({business_id:businessId,owner_id:ownerId,...product,price}).select("id,name,description,product_type,price,currency,target_customer,status,url").single();
