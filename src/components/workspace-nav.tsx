@@ -14,7 +14,6 @@ const items = [
   { label: "PartnerLink", href: "/partnerlink", icon: "⌘", group: "GROW" },
   { label: "Automation Centre", href: "/automation", icon: "⟳", group: "OPERATE" },
   { label: "Pulse", href: "/pulse", icon: "⌁", group: "OPERATE" },
-  { label: "Automation", href: "/automation", icon: "⟳", group: "OPERATE" },
 ];
 const groups = ["WORKSPACE", "GROW", "OPERATE"];
 
