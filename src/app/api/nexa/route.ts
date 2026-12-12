@@ -30,13 +30,16 @@ export async function POST(request: Request) {
   if (!businessId || !message || message.length > 4000) return NextResponse.json({ error: "Enter a message of up to 4,000 characters." }, { status: 400 });
   const { data: business, error: businessError } = await supabase.from("businesses").select("id,name,business_type,description").eq("id",businessId).eq("owner_id",user.id).single();
   if (businessError || !business) return NextResponse.json({ error: "That workspace could not be found." }, { status: 404 });
-  const [profileResult, productsResult, memoryResult] = await Promise.all([
+  const [profileResult, productsResult, memoryResult, storeResult, metricsResult, selarEventsResult] = await Promise.all([
     supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id", businessId).maybeSingle(),
     supabase.from("business_products").select("name,description,product_type,price,currency,target_customer,status").eq("business_id", businessId).eq("status", "active").order("updated_at", { ascending: false }).limit(20),
-    supabase.from("business_context_memory").select("memory_type,content,importance").eq("business_id", businessId).eq("is_active", true).order("importance", { ascending: false }).order("updated_at", { ascending: false }).limit(20)
+    supabase.from("business_context_memory").select("memory_type,content,importance").eq("business_id", businessId).eq("is_active", true).order("importance", { ascending: false }).order("updated_at", { ascending: false }).limit(20),
+    supabase.from("business_store_intelligence").select("store_url,platform,connection_status,public_data,data_coverage,last_scanned_at").eq("business_id", businessId).maybeSingle(),
+    supabase.from("business_metrics").select("metric_date,metric_key,metric_value,currency,source,note").eq("business_id", businessId).order("metric_date", { ascending: false }).limit(100),
+    supabase.from("selar_store_events").select("event_type,product_name,amount,currency,occurred_at").eq("business_id", businessId).order("occurred_at", { ascending: false }).limit(200)
   ]);
-  if (profileResult.error || productsResult.error || memoryResult.error) {
-    console.error("NEXA Business Brain context load failed:", profileResult.error?.message, productsResult.error?.message, memoryResult.error?.message);
+  if (profileResult.error || productsResult.error || memoryResult.error || storeResult.error || metricsResult.error || selarEventsResult.error) {
+    console.error("NEXA Business Brain context load failed:", profileResult.error?.message, productsResult.error?.message, memoryResult.error?.message, storeResult.error?.message, metricsResult.error?.message, selarEventsResult.error?.message);
     return NextResponse.json({ error: "Your Business Brain context is temporarily unavailable. Please try again." }, { status: 503 });
   }
   const profile = profileResult.data;
@@ -51,8 +54,11 @@ export async function POST(request: Request) {
     "Marketing channels: " + (profile?.marketing_channels || []).join(", "),
     "Challenges and constraints: " + (profile?.challenges || "Not provided"),
     "Active products and offers: " + (productsResult.data || []).map(item => [item.name, item.product_type, item.description, item.price === null ? "" : item.currency + " " + item.price, item.target_customer].filter(Boolean).join(" | ")).join("; "),
-    "User-confirmed persistent memories: " + (memoryResult.data || []).map(item => "[" + item.memory_type + ", importance " + item.importance + "] " + item.content).join("; ")
-  ].join("\n").slice(0, 9000);
+    "User-confirmed persistent memories: " + (memoryResult.data || []).map(item => "[" + item.memory_type + ", importance " + item.importance + "] " + item.content).join("; "),
+    "Connected store scan (public catalogue data, not sales proof): " + JSON.stringify(storeResult.data ? { url: storeResult.data.store_url, platform: storeResult.data.platform, status: storeResult.data.connection_status, products: storeResult.data.public_data?.products, coverage: storeResult.data.data_coverage, scannedAt: storeResult.data.last_scanned_at } : null),
+    "Recent verified business metric records (latest 100): " + JSON.stringify(metricsResult.data || []),
+    "Recent connected Selar events (latest 200; missing amounts must remain unknown): " + JSON.stringify(selarEventsResult.data || [])
+  ].join("\n").slice(0, 14000);
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({error:"NEXA's AI connection is not configured on the server."},{status:503});
@@ -103,7 +109,7 @@ NON-NEGOTIABLE RESPONSE STYLE:
 4. Make advice concrete: name the action, what to do, and the expected purpose. Use short bullets when useful.
 5. Do not repeat the question or restate obvious context. Avoid filler phrases, motivational talk, excessive headings, and vague advice.
 6. Ask at most ONE follow-up question, and only if the answer would materially change the advice. If you can give a useful answer now, do so without asking questions.
-7. Never invent business metrics, customer research, competitors, integrations, or completed actions. Clearly label assumptions only when they matter.
+7. Never invent business metrics, customer research, competitors, integrations, or completed actions. Clearly label assumptions only when they matter. Infer audience hypotheses from the actual offer, product details and customer profile; label them as hypotheses unless supported by customer/order evidence. For advertising advice, give one best-fit channel, audience segment, message angle, offer, sample ad copy and a small measurable test; do not tell users to spend money blindly. For performance questions, compare equivalent dated periods and classify the business as growing, declining, stagnant or insufficient data only when records support that classification.
 8. If the user asks for a task, do the task in the response where possible—draft the copy, create the plan, compare the options, calculate the result. Do not merely explain how they could do it.
 9. Be candid about limitations. You cannot publish, spend money, contact customers, change a store, or execute external actions unless a connected tool explicitly supports it.
 10. Use plain, natural language. No more than 3 bullets unless requested.
