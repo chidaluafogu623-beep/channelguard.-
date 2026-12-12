@@ -67,7 +67,7 @@ export async function POST(req:NextRequest){
   try{const sm=await safeGet(new URL("/sitemap.xml",parsed.origin).toString());for(const m of sm.html.matchAll(/<loc>([^<]+)<\/loc>/gi)){const u=new URL(decode(m[1]));if(u.origin===parsed.origin&&pages.length<MAX_PAGES){pages.push(u.toString());sitemapCount++;}}}catch{}
   const results:any[]=[];let home:any=null;
   for(const page of [...new Set(pages)].slice(0,MAX_PAGES)){
-   try{const fetched=page===parsed.toString()?await safeGet(page):await safeGet(page);const data=extract(fetched.html,fetched.url);if(!home)home=data;results.push({url:fetched.url,title:data.store.name,description:data.store.description,products:data.products,policies:data.policies,collections:data.collections,productLinks:data.productLinks,visibleText:data.visibleText,jsonLdTypes:data.jsonLdTypes});}catch{}
+   try{const fetched=page===parsed.toString()?await safeGet(page):await safeGet(page);const data=extract(fetched.html,fetched.url);if(!home)home=data;results.push({url:fetched.url,title:data.store.name,description:data.store.description,products:data.products,policies:data.policies,collections:data.collections,productLinks:data.productLinks,visibleText:data.visibleText,jsonLdTypes:data.jsonLdTypes,platformHint:data.platformHint});}catch{}
   }
   if(!home)throw new Error("ChannelGuard could not inspect this public storefront. Check the URL or try again later.");
   let platform=/myshopify\.com/i.test(parsed.hostname)? "shopify":(results.some(x=>x.platformHint==="shopify")?"shopify":results.some(x=>x.platformHint==="woocommerce")?"woocommerce":"unknown");
