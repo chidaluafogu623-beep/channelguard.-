@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!businessId || !message || message.length > 4000) return NextResponse.json({ error: "Enter a message of up to 4,000 characters." }, { status: 400 });
   const { data: business, error: businessError } = await supabase.from("businesses").select("id,name,business_type,description").eq("id",businessId).eq("owner_id",user.id).single();
   if (businessError || !business) return NextResponse.json({ error: "That workspace could not be found." }, { status: 404 });
-  const [profileResult, productsResult, memoryResult, storeResult, metricsResult, selarEventsResult] = await Promise.all([
+  const [profileResult, productsResult, memoryResult, storeResult, metricsResult, selarEventsResult, brainReportResult] = await Promise.all([
     supabase.from("business_profiles").select("industry,business_model,target_audience,customer_pain_points,value_proposition,goals,marketing_channels,challenges").eq("business_id", businessId).maybeSingle(),
     supabase.from("business_products").select("name,description,product_type,price,currency,target_customer,status").eq("business_id", businessId).eq("status", "active").order("updated_at", { ascending: false }).limit(20),
     supabase.from("business_context_memory").select("memory_type,content,importance").eq("business_id", businessId).eq("is_active", true).order("importance", { ascending: false }).order("updated_at", { ascending: false }).limit(20),
