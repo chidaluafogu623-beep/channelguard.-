@@ -44,8 +44,8 @@ function cleanHtml(html: string) {
 function meta(html: string, key: string) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const patterns = [
-    new RegExp('<meta[^>]+(?:name|property)=["\\']' + escaped + '["\\'][^>]+content=["\\']([^"\\']*)["\\']', "i"),
-    new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:name|property)=["\\']' + escaped + '["\\']', "i")
+    new RegExp(`<meta[^>]+(?:name|property)=["']${escaped}["'][^>]+content=["']([^"']*)["']`, "i"),
+    new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:name|property)=["']${escaped}["']`, "i")
   ];
   for (const pattern of patterns) { const match = html.match(pattern); if (match?.[1]) return cleanHtml(match[1]); }
   return "";
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     if (text.length < 120) throw new Error("There wasn't enough readable text on this page to import.");
     const sections = [
       "Website: " + current.toString() + "\nPage title: " + title + "\nPage description: " + description + "\nKey headings: " + headings.join(" | "),
-      ...text.match(/.{1,1100}/g) || []
+      ...(text.match(/.{1,1100}/g) || [])
     ];
     const rows = sections.map((content, index) => ({ business_id: businessId, owner_id: user.id, memory_type: "fact", content: ("Website import · " + current.hostname + " · " + content).slice(0, 1200), source: "user_entered", importance: index === 0 ? 4 : 2 }));
     const { error } = await supabase.from("business_context_memory").insert(rows);
