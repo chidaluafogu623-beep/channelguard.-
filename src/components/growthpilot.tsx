@@ -4,11 +4,12 @@ import {useMemo} from "react";
 type Metric={id:string;metric_date:string;metric_key:string;metric_value:number;currency:string;source:string;note:string};
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string;status:string;url:string};
 type Profile={industry:string;business_model:string;target_audience:string;customer_pain_points:string;value_proposition:string;goals:unknown;marketing_channels:string[];challenges:string}|null;
+type StoreIntel={store_url:string;platform:string;connection_status:string;public_data:any;data_coverage:Record<string,boolean>;last_scanned_at:string|null}|null;
 type Signal={level:"priority"|"watch"|"opportunity";title:string;detail:string;action:string;href:string};
 const sum=(rows:Metric[],key:string)=>rows.filter(x=>x.metric_key===key).reduce((n,x)=>n+Number(x.metric_value),0);
 const money=(v:number,c:string)=>new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:0}).format(v);
 function start(days:number){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-days);return d;}
-export function GrowthPilot({businessId,businessName,profile,products,metrics}:{businessId:string;businessName:string;profile:Profile;products:Product[];metrics:Metric[]}){
+export function GrowthPilot({businessId,businessName,profile,products,metrics,storeData}:{businessId:string;businessName:string;profile:Profile;products:Product[];metrics:Metric[];storeData:StoreIntel}){
  const data=useMemo(()=>{
   const now=new Date(),cut=start(30),prior=start(60),recent=metrics.filter(x=>new Date(x.metric_date+"T00:00:00")>=cut),previous=metrics.filter(x=>{const d=new Date(x.metric_date+"T00:00:00");return d>=prior&&d<cut;});
   const revenue=recent.filter(x=>x.metric_key==="revenue"),currencies=[...new Set(revenue.map(x=>x.currency))];
@@ -22,13 +23,15 @@ export function GrowthPilot({businessId,businessName,profile,products,metrics}:{
   if(leads>0&&orders===0)signals.push({level:"opportunity",title:"Leads are not becoming recorded orders",detail:leads.toLocaleString()+" leads and no orders are recorded in the latest 30 days.",action:"Check lead quality, offer fit and checkout friction before buying more traffic.",href:"/nexa?prompt=Help%20diagnose%20why%20recorded%20leads%20are%20not%20turning%20into%20orders."});
   if(!products.length)signals.push({level:"priority",title:"No active offers connected",detail:"There are no active products or services for ChannelGuard to compare or position.",action:"Add actual offers, prices, descriptions and target customers.",href:"/business-brain"});
   else if(products.some(p=>!p.description||!p.target_customer))signals.push({level:"watch",title:"Offer details are incomplete",detail:"At least one active offer is missing a description or target customer.",action:"Complete product details in Business Brain.",href:"/business-brain"});
+  if(storeData?.public_data?.products?.length){const detected=storeData.public_data.products.length;signals.push({level:"opportunity",title:"Store catalogue is available to Growth Autopilot",detail:detected+" products were detected from public structured data. This enables catalogue-level review, but does not prove sales or demand.",action:"Review product descriptions, prices and target-customer fit against your verified sales data.",href:"/business-brain"});}else if(storeData?.store_url){signals.push({level:"watch",title:"Store URL is connected, but catalogue data is limited",detail:"The latest public scan did not find structured product records. Storefront pages may need a deeper platform connection.",action:"Review the Store Intelligence scan and connect the store platform when supported.",href:"/business-brain"});}
   if(!profile?.target_audience||!profile?.value_proposition)signals.push({level:"watch",title:"Customer positioning is incomplete",detail:"The shared profile is missing a target audience or value proposition.",action:"Complete both fields so all tools can assess offer-market fit.",href:"/business-brain"});
   if(!profile?.marketing_channels?.length)signals.push({level:"watch",title:"Acquisition channels are unknown",detail:"There is no record of the channels currently used by the business.",action:"Record actual channels and add channel-level results in Pulse.",href:"/business-brain"});
+  if(!storeData?.store_url)signals.push({level:"priority",title:"No store intelligence connected",detail:"Growth Autopilot cannot inspect your public storefront or catalogue yet.",action:"Add your store URL in Business Brain to start collecting public store information.",href:"/business-brain"});
   if(!signals.length)signals.push({level:"opportunity",title:"Baseline has no rule-based warning",detail:"No current rule was triggered. This is not proof that the business has no risks; external market data is not connected.",action:"Add product- and campaign-level data to deepen analysis.",href:"/pulse"});
   const trend=currencies.length===1?currencies[0]:null;
   const bars=Array.from({length:14},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-13+i);const key=d.toISOString().slice(0,10);return {key,label:d.toLocaleDateString("en",{day:"numeric",month:"short"}),value:trend?metrics.filter(x=>x.metric_date===key&&x.metric_key==="revenue"&&x.currency===trend).reduce((n,x)=>n+Number(x.metric_value),0):0};});
   return {recent,orders,oldOrders,leads,oldLeads,visitors,spend,refunds,rev,signals,bars,trend,max:Math.max(1,...bars.map(x=>x.value))};
- },[metrics,products,profile]);
+ },[metrics,products,profile,storeData]);
  const compare=(a:number,b:number)=>b===0?(a>0?"New activity":"No comparison"):(a>=b?"+":"")+(((a-b)/b)*100).toFixed(1)+"% vs previous 30 days";
  const tasks=data.signals.slice(0,4);
  return <div className="cg-brain-stack">
