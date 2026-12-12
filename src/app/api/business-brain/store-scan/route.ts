@@ -46,7 +46,7 @@ function extract(html:string,url:string){
  const title=clean((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"")||meta("og:site_name")||meta("og:title");
  const description=meta("description")||meta("og:description");
  const canonical=(html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i)||[])[1]||url;
- const links=[...html.matchAll(/<a[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({url:new URL(decode(m[1]),url).toString().split("#")[0],label:clean(m[2]).slice(0,100)})).filter(x=>{try{const u=new URL(x.url);return u.origin===new URL(url).origin&&/^https:$/.test(u.protocol);}catch{return false;}});
+ const links:any[]=[];for(const m of html.matchAll(/<a[^>]+href=["']([^"'#]+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)){try{const target=new URL(decode(m[1]),url);if(target.origin===new URL(url).origin&&target.protocol==="https:")links.push({url:target.toString().split("#")[0],label:clean(m[2]).slice(0,100)});}catch{}}
  const jsonLd:any[]=[];for(const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){try{const parsed=JSON.parse(m[1]);jsonLd.push(...(Array.isArray(parsed)?parsed:[parsed]));}catch{}}
  const flat:any[]=[];const walk=(x:any)=>{if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}flat.push(x);if(x["@graph"])walk(x["@graph"]);};jsonLd.forEach(walk);
  const org=flat.find(x=>/Organization|OnlineStore|LocalBusiness/i.test(String(x["@type"]||"")));
