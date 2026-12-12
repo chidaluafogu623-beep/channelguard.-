@@ -55,7 +55,7 @@ function extract(html:string,url:string){
  const policies=links.filter(x=>/shipping|delivery|refund|return|privacy|terms|contact|about/i.test(x.url+" "+x.label)).slice(0,20);
  const collections=links.filter(x=>/collection|category|catalog|shop|product/i.test(x.url+" "+x.label)).slice(0,30);
  const productLinks=links.filter(x=>/product|item/i.test(x.url+" "+x.label)).slice(0,35);
- return {store:{name:String(org?.name||meta("og:site_name")||title).slice(0,180),description:String(org?.description||description).slice(0,1200),logo:org?.logo?.url||org?.logo||meta("og:image")||null,email:org?.email||null,telephone:org?.telephone||null,address:org?.address||null,canonical},products,policies,collections,productLinks,visibleText:clean(html).slice(0,5000),jsonLdTypes:flat.map(x=>x["@type"]).filter(Boolean).slice(0,30),platformHint:/cdn\\.shopify\\.com|Shopify\\.theme|shopify-section/i.test(html)?"shopify":/woocommerce/i.test(html)?"woocommerce":"unknown"};
+ return {store:{name:String(org?.name||meta("og:site_name")||title).slice(0,180),description:String(org?.description||description).slice(0,1200),logo:org?.logo?.url||org?.logo||meta("og:image")||null,email:org?.email||null,telephone:org?.telephone||null,address:org?.address||null,canonical},products,policies,collections,productLinks,visibleText:clean(html).slice(0,5000),jsonLdTypes:flat.map(x=>x["@type"]).filter(Boolean).slice(0,30),platformHint:/cdn[.]shopify[.]com|Shopify[.]theme|shopify-section/i.test(html)?"shopify":/woocommerce/i.test(html)?"woocommerce":"unknown"};
 }
 export async function POST(req:NextRequest){
  try{
