@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/client";
 type Profile={industry:string;business_model:string;target_audience:string;customer_pain_points:string;value_proposition:string;goals:unknown;marketing_channels:string[];challenges:string};
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string;status:string;url:string};
 type Memory={id:string;memory_type:string;content:string;importance:number;is_active:boolean;created_at:string};
-type StoreRecord={store_url:string;platform:string;connection_status:string;public_data:unknown;data_coverage:Record<string,boolean>;last_scanned_at:string|null};
+type StoreRecord={store_url:string;platform:string;connection_status:string;public_data:{store?:{name?:string;description?:string;logo?:string|null;email?:string|null;telephone?:string|null;canonical?:string};products?:Array<{name:string;description?:string;price?:string|null;currency?:string|null;url?:string|null;image?:string|null;availability?:string|null}>;policies?:Array<{url:string;label:string}>;collections?:Array<{url:string;label:string}>;productLinks?:Array<{url:string;label:string}>;pages?:Array<{url:string;title:string;description:string}>;scan?:{pagesScanned:number;scannedAt:string;method:string}};data_coverage:Record<string,boolean>;last_scanned_at:string|null};
 type Props={businessId:string;ownerId:string;businessName:string;initialProfile:Profile;initialProducts:Product[];initialMemories:Memory[];initialStore:StoreRecord|null};
 const blankProduct={name:"",description:"",product_type:"product",price:"",currency:"USD",target_customer:"",status:"active",url:""};
 const blankMemory={memory_type:"fact",content:"",importance:3};
