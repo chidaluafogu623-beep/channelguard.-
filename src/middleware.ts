@@ -43,7 +43,10 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/automation") ||
     pathname.startsWith("/settings");
 
-  if (authError) console.error("[CHANNELGUARD GUARD] session resolution error", authError);
+  // A missing session is the normal anonymous-visitor state, not an application error.
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    console.error("[CHANNELGUARD GUARD] session resolution error", authError);
+  }
 
   if (!user) {
     if (isProtectedPage || isSetupPage) {
