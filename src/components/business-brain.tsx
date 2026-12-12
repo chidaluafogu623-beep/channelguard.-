@@ -14,7 +14,9 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const [products,setProducts]=useState(initialProducts);
  const [memories,setMemories]=useState(initialMemories);
  const [product,setProduct]=useState(blankProduct);
- const [memory,setMemory]=useState(blankMemory);\n const [websiteUrl,setWebsiteUrl]=useState("");\n const [importing,setImporting]=useState(false);
+ const [memory,setMemory]=useState(blankMemory);
+ const [websiteUrl,setWebsiteUrl]=useState("");
+ const [importing,setImporting]=useState(false);
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
  const [error,setError]=useState("");
