@@ -1,4 +1,5 @@
 -- Stage 3 Automation Centre: owner-controlled reminders and scheduled in-app reviews.
+create extension if not exists pg_cron with schema pg_catalog;
 create table if not exists public.automation_workflows (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
