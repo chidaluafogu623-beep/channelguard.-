@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     "User-confirmed persistent memories: " + (memoryResult.data || []).map(item => "[" + item.memory_type + ", importance " + item.importance + "] " + item.content).join("; "),
     "Connected store scan (public catalogue data, not sales proof): " + JSON.stringify(storeResult.data ? { url: storeResult.data.store_url, platform: storeResult.data.platform, status: storeResult.data.connection_status, products: storeResult.data.public_data?.products, coverage: storeResult.data.data_coverage, scannedAt: storeResult.data.last_scanned_at } : null),
     "Recent verified business metric records (latest 100): " + JSON.stringify(metricsResult.data || []),
-    "Recent connected Selar events (latest 200; missing amounts must remain unknown): " + JSON.stringify(selarEventsResult.data || [])
+    "Recent connected Selar events (latest 200; missing amounts must remain unknown): " + JSON.stringify(selarEventsResult.data || []),\n    "Latest saved Business Brain diagnosis (structured report; treat audience suggestions as hypotheses unless backed by evidence): " + JSON.stringify((await supabase.from("business_brain_reports").select("report,generated_at").eq("business_id",businessId).eq("owner_id",user.id).eq("report_type","business_diagnosis").order("generated_at",{ascending:false}).limit(1).maybeSingle()).data || null)
   ].join("\n").slice(0, 14000);
   const { data: history } = await supabase.from("nexa_messages").select("role,content").eq("business_id",businessId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(12);
   const apiKey=process.env.GEMINI_API_KEY?.trim();
