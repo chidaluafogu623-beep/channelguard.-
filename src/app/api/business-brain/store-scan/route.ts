@@ -42,7 +42,7 @@ async function safeGet(raw:string):Promise<{url:string;html:string;type:string}>
 const decode=(s:string)=>s.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).trim();
 const clean=(s:string)=>decode(s.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ")).slice(0,1200);
 function extract(html:string,url:string){
- const meta=(name:string)=>{const re=new RegExp('<meta[^>]+(?:property|name)=["\\']'+name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+'["\\'][^>]+content=["\\']([^"\\']*)["\\']|<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:property|name)=["\\']'+name+'["\\']','i');const m=html.match(re);return decode(m?.[1]||m?.[2]||"");};
+ const meta=(name:string)=>{for(const tag of html.matchAll(/<meta\b[^>]*>/gi)){const attrs=[...tag[0].matchAll(/([a-z:-]+)\s*=\s*["']([^"']*)["']/gi)];const values=Object.fromEntries(attrs.map(x=>[x[1].toLowerCase(),x[2]]));if(values.property===name||values.name===name)return decode(values.content||"");}return "";};
  const title=clean((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"")||meta("og:site_name")||meta("og:title");
  const description=meta("description")||meta("og:description");
  const canonical=(html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i)||[])[1]||url;
