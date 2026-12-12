@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/client";
 type Profile={industry:string;business_model:string;target_audience:string;customer_pain_points:string;value_proposition:string;goals:unknown;marketing_channels:string[];challenges:string};
 type Product={id:string;name:string;description:string;product_type:string;price:number|null;currency:string;target_customer:string;status:string;url:string};
 type Memory={id:string;memory_type:string;content:string;importance:number;is_active:boolean;created_at:string};
-type StoreRecord={store_url:string;platform:string;connection_status:string;public_data:any;data_coverage:Record<string,boolean>;last_scanned_at:string|null};
+type StoreRecord={store_url:string;platform:string;connection_status:string;public_data:unknown;data_coverage:Record<string,boolean>;last_scanned_at:string|null};
 type Props={businessId:string;ownerId:string;businessName:string;initialProfile:Profile;initialProducts:Product[];initialMemories:Memory[];initialStore:StoreRecord|null};
 const blankProduct={name:"",description:"",product_type:"product",price:"",currency:"USD",target_customer:"",status:"active",url:""};
 const blankMemory={memory_type:"fact",content:"",importance:3};
@@ -46,7 +46,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  return <div className="cg-brain-stack">
   <section className="cg-coming-panel cg-brain-intro"><div className="cg-overline">SHARED BUSINESS INTELLIGENCE</div><h2>{businessName}</h2><p>This is the shared source of truth for NEXA and all ChannelGuard pillars. Only information you add or confirm is saved as business context.</p><div className="cg-brain-stats"><span><b>{products.length}</b> products & offers</span><span><b>{memories.filter(x=>x.is_active).length}</b> active memories</span><span><b>6</b> connected pillars</span></div></section>
   {notice&&<p className="cg-brain-notice" role="status">{notice}</p>}{error&&<p className="auth-message" role="alert">{error}</p>}
-  <StoreIntelligence businessId={businessId} initialStore={initialStore}/>
+  <StoreIntelligence initialStore={initialStore}/>
     <section className="cg-coming-panel cg-brain-panel"><div className="cg-overline">01 · BUSINESS PROFILE</div><h2>What should ChannelGuard know?</h2><p>These details inform NEXA and every connected ChannelGuard tool about what you do, who you serve and what you are trying to achieve.</p>
    <form className="setup-form" onSubmit={saveProfile}>
     <div className="auth-field"><label>Industry</label><input className="auth-input" maxLength={120} value={profile.industry} onChange={e=>patch("industry",e.target.value)} placeholder="e.g. Digital publishing, fashion, software"/></div>
