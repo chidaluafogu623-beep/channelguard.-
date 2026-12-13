@@ -24,7 +24,12 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const [memory,setMemory]=useState(blankMemory);
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
- const [error,setError]=useState("");\n const [report,setReport]=useState<BrainReport|null>(null);\n const [reportBusy,setReportBusy]=useState(false);\n const [reportError,setReportError]=useState("");\n async function generateReport(){setReportBusy(true);setReportError("");try{const response=await fetch("/api/business-brain/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessId})});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Report generation failed.");setReport(payload.report as BrainReport);}catch(e){setReportError(e instanceof Error?e.message:"Report generation failed.");}finally{setReportBusy(false);}}\n useEffect(()=>{let cancelled=false;(async()=>{try{const response=await fetch("/api/business-brain/report?businessId="+encodeURIComponent(businessId),{cache:"no-store"});if(!response.ok)return;const payload=await response.json();if(!cancelled&&payload.report)setReport(payload.report as BrainReport);}catch{}})();return()=>{cancelled=true;};},[businessId]);
+ const [error,setError]=useState("");
+ const [report,setReport]=useState<BrainReport|null>(null);
+ const [reportBusy,setReportBusy]=useState(false);
+ const [reportError,setReportError]=useState("");
+ async function generateReport(){setReportBusy(true);setReportError("");try{const response=await fetch("/api/business-brain/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessId})});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Report generation failed.");setReport(payload.report as BrainReport);}catch(e){setReportError(e instanceof Error?e.message:"Report generation failed.");}finally{setReportBusy(false);}}
+ useEffect(()=>{let cancelled=false;(async()=>{try{const response=await fetch("/api/business-brain/report?businessId="+encodeURIComponent(businessId),{cache:"no-store"});if(!response.ok)return;const payload=await response.json();if(!cancelled&&payload.report)setReport(payload.report as BrainReport);}catch{}})();return()=>{cancelled=true;};},[businessId]);
  const [supabase]=useState(()=>createClient());
  function patch(key:keyof Profile,value:string){setProfile(p=>({...p,[key]:value}));}
  async function saveProfile(e:React.FormEvent){e.preventDefault();setBusy("profile");setError("");setNotice("");
