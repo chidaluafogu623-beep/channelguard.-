@@ -23,6 +23,13 @@ export function OnboardingForm() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [step, setStep] = useState<"business" | "store">("business");
+  const [provider, setProvider] = useState("shopify");
+  const [storeUrl, setStoreUrl] = useState("");
+  const [storeBusy, setStoreBusy] = useState(false);
+  const [storeNotice, setStoreNotice] = useState("");
+  const [storeEndpoint, setStoreEndpoint] = useState("");
+  const [storeSecret, setStoreSecret] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -113,8 +120,7 @@ export function OnboardingForm() {
       if (verifyError) throw verifyError;
       if (!verified) throw new Error("The save request completed, but your workspace could not be read back. Check the businesses table SELECT policy.");
 
-      router.replace("/dashboard");
-      router.refresh();
+      setStep("store");
     } catch (e) {
       console.error("[CHANNELGUARD SETUP SAVE] failed", e);
       setError(e && typeof e === "object" && "message" in e
@@ -125,7 +131,32 @@ export function OnboardingForm() {
     }
   }
 
+  async function connectStore() {
+    setStoreBusy(true); setError(""); setStoreNotice("");
+    try {
+      const response = await fetch("/api/integrations/stores/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider, store_url: storeUrl.trim() || undefined }) });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Store connection could not be created.");
+      setStoreEndpoint(payload.connection?.webhook_url || "");
+      setStoreSecret(payload.secret || "");
+      setStoreNotice("Connection created. Save these details; the secret is only shown once.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Store connection failed."); }
+    finally { setStoreBusy(false); }
+  }
+
   if (loading) return <div className="auth-loading" role="status"><span className="auth-spinner"/>Checking your workspace…</div>;
+  if (step === "store") return <section className="setup-form">
+    <p className="auth-kicker">STEP 2 OF 2 · CONNECT YOUR STORE</p>
+    <h2>Bring your store data into ChannelGuard</h2>
+    <p>Connect an existing store now so Business Brain can organise your products and incoming sales events. You can skip and connect it later.</p>
+    <div className="auth-field"><label htmlFor="store-platform">Store platform</label><select id="store-platform" className="auth-input auth-select" value={provider} onChange={e => setProvider(e.target.value)}>{[["shopify","Shopify"],["woocommerce","WooCommerce"],["wix","Wix"],["squarespace","Squarespace"],["bigcommerce","BigCommerce"],["magento","Adobe Commerce / Magento"],["ecwid","Ecwid"],["custom","Custom-built store"],["other","Other platform"]].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+    <div className="auth-field"><label htmlFor="store-url">Store URL</label><input id="store-url" type="url" className="auth-input" placeholder="https://yourstore.com" value={storeUrl} onChange={e => setStoreUrl(e.target.value)} /></div>
+    {error && <p role="alert" className="auth-message">{error}</p>}
+    {storeNotice && <p role="status" className="cg-brain-notice">{storeNotice}</p>}
+    {storeEndpoint && <div className="cg-selar-setup"><p><b>Webhook URL</b></p><div className="cg-selar-copy"><code>{storeEndpoint}</code></div><p><b>Webhook secret — save it now</b></p><div className="cg-selar-copy"><code>{storeSecret}</code></div><p>In your store platform&apos;s webhook settings, send paid-order events to this URL and include the secret as <code>Authorization: Bearer YOUR_SECRET</code>. You can finish the setup later from Business Brain.</p><button type="button" className="auth-submit" onClick={() => { router.replace("/dashboard"); router.refresh(); }}>Continue to Business Brain</button></div>}
+    {!storeEndpoint && <button type="button" className="auth-submit" disabled={storeBusy} onClick={() => void connectStore()}>{storeBusy ? "Creating connection…" : "Connect my store"}</button>}
+    <button type="button" className="auth-back-link" onClick={() => { router.replace("/dashboard"); router.refresh(); }}>Skip for now</button>
+  </section>;
 
   return <form className="setup-form" onSubmit={submit}>
     <div className="auth-field"><label htmlFor="business-name">Business name</label><input className="auth-input" id="business-name" placeholder="e.g. Evercrest Studio" required value={name} onChange={e => setName(e.target.value)} /></div>
