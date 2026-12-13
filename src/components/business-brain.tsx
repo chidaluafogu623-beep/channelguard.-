@@ -73,11 +73,10 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const brainPrompt=(prompt:string)=>"/nexa?prompt="+encodeURIComponent(prompt);
  const field=(label:string,key:keyof Profile,placeholder:string)=><div className="auth-field"><label>{label}</label><textarea className="auth-input auth-textarea" rows={3} maxLength={2000} value={String(profile[key]??"")} placeholder={placeholder} onChange={e=>patch(key,e.target.value)}/></div>;
  return <div className="cg-brain-stack">
-  <section className="cg-coming-panel cg-brain-intro"><div className="cg-overline">SHARED BUSINESS INTELLIGENCE</div><h2>{businessName}</h2><p>This is the shared source of truth for NEXA and all ChannelGuard pillars. Only information you add or confirm is saved as business context.</p><div className="cg-brain-stats"><span><b>{products.length}</b> products & offers</span><span><b>{memories.filter(x=>x.is_active).length}</b> active memories</span><span><b>6</b> connected pillars</span></div></section>
   {notice&&<p className="cg-brain-notice" role="status">{notice}</p>}
   <section className="cg-coming-panel cg-brain-panel" aria-label="Store overview">
-   <div className="cg-overline">STORE OVERVIEW</div><h2>Your business at a glance</h2>
-   <p>Verified figures from connected sources only. Missing connections are shown as unavailable, never estimated.</p>
+   <div className="cg-overline">BUSINESS OVERVIEW</div><h2>{businessName || "Your business"}</h2>
+   <p>Your business at a glance. Figures come only from data connected to this account; missing data is never estimated.</p>
    <div className="cg-overview-grid">
     <article className="cg-overview-card"><span>Products & offers</span><strong>{products.length+storeProducts.length}</strong><small>{products.length} saved in ChannelGuard · {storeProducts.length} found in store scan</small></article>
     <article className="cg-overview-card"><span>Orders received</span><strong>{storeEvents.filter(x=>/order|sale|purchase|payment/i.test(x.event_type)).length}</strong><small>Recorded webhook events only</small></article>

@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  if (!isAuthPage && !isSetupPage && !isProtectedPage) return response;
+  if (isAuthPage) return response;\n  if (!isSetupPage && !isProtectedPage) return response;
 
   const { data: workspace, error: workspaceError } = await supabase
     .from("businesses")

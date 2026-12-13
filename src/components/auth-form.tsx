@@ -41,6 +41,12 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     try {
       const supabase = createClient();
       if (mode === "signup") {
+        // Clear any previous browser session so a new signup cannot inherit another workspace.
+        const { data: current } = await supabase.auth.getSession();
+        if (current.session) {
+          const { error: signOutError } = await supabase.auth.signOut();
+          if (signOutError) throw new Error("Please sign out of the previous account before creating a new one.");
+        }
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,

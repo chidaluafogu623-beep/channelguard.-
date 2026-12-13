@@ -27,7 +27,7 @@ export function WorkspaceNav({ email, children }: { email: string; children: Rea
   return <div className={`cg-app ${collapsed ? "cg-collapsed" : ""}`}>
     <aside className={`cg-sidebar ${open ? "cg-sidebar-open" : ""}`}>
       <Link href="/dashboard" className="cg-brand"><BrandMark/><span>CHANNEL<span>GUARD</span></span></Link>
-      <div className="cg-workspace-switch"><span className="cg-workspace-avatar">C</span><span><b>My workspace</b><small>Current workspace</small></span></div>
+      <div className="cg-workspace-switch"><span className="cg-workspace-avatar">{(email[0] || "U").toUpperCase()}</span><span><b>My workspace</b><small>{email}</small></span></div>
       <nav className="cg-nav">
         {groups.map(group => <section className="cg-nav-group" key={group}><p>{group}</p>{items.filter(item => item.group === group).map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={`cg-nav-link ${pathname === item.href ? "active" : ""}`}><span className="cg-nav-icon">{item.icon}</span><span>{item.label}</span>{item.label === "NEXA" && <i className="cg-live-dot"/>}</Link>)}</section>)}
       </nav>
