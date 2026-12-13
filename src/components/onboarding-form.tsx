@@ -28,6 +28,8 @@ export function OnboardingForm() {
   const [storeUrl, setStoreUrl] = useState("");
   const [storeBusy, setStoreBusy] = useState(false);
   const [storeNotice, setStoreNotice] = useState("");
+  const [storeEndpoint, setStoreEndpoint] = useState("");
+  const [storeSecret, setStoreSecret] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -135,8 +137,9 @@ export function OnboardingForm() {
       const response = await fetch("/api/integrations/stores/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider, store_url: storeUrl.trim() || undefined }) });
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || "Store connection could not be created.");
-      setStoreNotice("Connection created. Finish the webhook setup in Business Brain.");
-      router.replace("/dashboard"); router.refresh();
+      setStoreEndpoint(payload.connection?.webhook_url || "");
+      setStoreSecret(payload.secret || "");
+      setStoreNotice("Connection created. Save these details; the secret is only shown once.");
     } catch (e) { setError(e instanceof Error ? e.message : "Store connection failed."); }
     finally { setStoreBusy(false); }
   }
@@ -150,7 +153,8 @@ export function OnboardingForm() {
     <div className="auth-field"><label htmlFor="store-url">Store URL</label><input id="store-url" type="url" className="auth-input" placeholder="https://yourstore.com" value={storeUrl} onChange={e => setStoreUrl(e.target.value)} /></div>
     {error && <p role="alert" className="auth-message">{error}</p>}
     {storeNotice && <p role="status" className="cg-brain-notice">{storeNotice}</p>}
-    <button type="button" className="auth-submit" disabled={storeBusy} onClick={() => void connectStore()}>{storeBusy ? "Creating connection…" : "Connect my store"}</button>
+    {storeEndpoint && <div className="cg-selar-setup"><p><b>Webhook URL</b></p><div className="cg-selar-copy"><code>{storeEndpoint}</code></div><p><b>Webhook secret — save it now</b></p><div className="cg-selar-copy"><code>{storeSecret}</code></div><p>In your store platform's webhook settings, send paid-order events to this URL and include the secret as <code>Authorization: Bearer YOUR_SECRET</code>. You can finish the setup later from Business Brain.</p><button type="button" className="auth-submit" onClick={() => { router.replace("/dashboard"); router.refresh(); }}>Continue to Business Brain</button></div>}
+    {!storeEndpoint && <button type="button" className="auth-submit" disabled={storeBusy} onClick={() => void connectStore()}>{storeBusy ? "Creating connection…" : "Connect my store"}</button>}
     <button type="button" className="auth-back-link" onClick={() => { router.replace("/dashboard"); router.refresh(); }}>Skip for now</button>
   </section>;
 
