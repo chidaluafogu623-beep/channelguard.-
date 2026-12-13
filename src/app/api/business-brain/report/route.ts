@@ -5,11 +5,17 @@ import {createClient} from "@/lib/supabase/server";
 export const runtime="nodejs";
 
 type Metric={metric_date:string;metric_key:string;metric_value:number|string;currency:string|null;source:string|null};
+type BrainProfile={industry:string|null;business_model:string|null;target_audience:string|null;customer_pain_points:string|null;value_proposition:string|null;marketing_channels:string[]|null};
+type BrainEvent={event_type:string;product_name:string|null;amount:number|null;currency:string|null;occurred_at:string};
+type BrainStore={platform:string|null;public_data:{products?:unknown[]}|null;last_scanned_at:string|null};
+type BrainMemory={memory_type:string;content:string;importance:number};
+type BrainBusiness={name:string;business_type:string|null;description:string|null};
+type Performance={status:string;comparison:null|{metric:string;current:number;previous:number;change_percent:number;currency:string|null;current_window:{from:string;to:string};previous_window:{from:string;to:string}};reason:string};
 type Product={name:string;description:string|null;product_type:string;price:number|string|null;currency:string|null;target_customer:string|null;status:string};
 const text=(v:unknown)=>typeof v==="string"?v.trim():"";
 const compact=(v:string,n=240)=>v.replace(/\s+/g," ").slice(0,n);
 
-function makeReport(input:{business:{name:string;business_type:string|null;description:string|null};profile:any;products:Product[];metrics:Metric[];events:any[];store:any;memories:any[]}){
+function makeReport(input:{business:BrainBusiness;profile:BrainProfile|null;products:Product[];metrics:Metric[];events:BrainEvent[];store:BrainStore|null;memories:BrainMemory[]}){
  const {business,profile,products,metrics,events,store,memories}=input;
  const active=products.filter(p=>p.status==="active");
  const audienceText=[profile?.target_audience,...active.map(p=>p.target_customer)].filter(Boolean).join(" ");
@@ -29,7 +35,7 @@ function makeReport(input:{business:{name:string;business_type:string|null;descr
  const adPlan={recommended_channel:primaryChannel,channel_basis:channels.length?"Selected from the channels entered by the business owner; performance data is not yet sufficient to call it the best-performing channel.":"No active channel was provided, so this is a validation recommendation rather than a proven best channel.",audience:segments[0].name,message_angle:compact(profile?.value_proposition||active[0]?.description||business.description||"Lead with the specific problem your offer solves and the outcome it helps the buyer achieve.",220),offer:active[0]?active[0].name:"Clarify one specific offer before advertising",sample_copy:active[0]?"Trying to solve "+compact(profile?.customer_pain_points||"this problem",100)+"? "+active[0].name+" is designed to help. See what is included and decide whether it fits your needs.":"Describe the customer's problem, the result you offer and one clear next step.",test_metric:"Track qualified enquiries or purchases by channel, alongside spend where paid advertising is used.",guardrail:"Do not increase spend until tracking is working and a small test produces measurable qualified actions."};
  const now=new Date();const day=(d:Date)=>d.toISOString().slice(0,10);const start=new Date(now);start.setUTCDate(start.getUTCDate()-29);const priorStart=new Date(start);priorStart.setUTCDate(priorStart.getUTCDate()-30);const priorEnd=new Date(start);priorEnd.setUTCDate(priorEnd.getUTCDate()-1);
  const keys=[...new Set(metrics.map(m=>m.metric_key))];const candidates=keys.filter(k=>["revenue","orders","sales","leads","visitors"].includes(k.toLowerCase()));
- let performance:any={status:"INSUFFICIENT DATA",comparison:null,reason:"No supported metric has records in both comparable 30-day windows."};
+ let performance:Performance={status:"INSUFFICIENT DATA",comparison:null,reason:"No supported metric has records in both comparable 30-day windows."};
  for(const key of candidates){const rows=metrics.filter(m=>m.metric_key===key);const current=rows.filter(m=>m.metric_date>=day(start)&&m.metric_date<=day(now));const previous=rows.filter(m=>m.metric_date>=day(priorStart)&&m.metric_date<=day(priorEnd));const currencies=[...new Set(rows.map(m=>m.currency||"").filter(Boolean))];if(currencies.length>1)continue;if(current.length&&previous.length){const a=current.reduce((s,m)=>s+Number(m.metric_value),0),b=previous.reduce((s,m)=>s+Number(m.metric_value),0);if(b<=0)continue;const change=(a-b)/b*100;performance={status:change>5?"GROWING":change< -5?"DECLINING":"STAGNANT",comparison:{metric:key,current:a,previous:b,change_percent:Number(change.toFixed(1)),currency:currencies[0]||null,current_window:{from:day(start),to:day(now)},previous_window:{from:day(priorStart),to:day(priorEnd)}},reason:"Based on comparable dated records from the two 30-day windows."};break;}}
  const gaps:string[]=[];if(!active.length)gaps.push("No active products or offers are recorded.");if(!profile?.target_audience)gaps.push("Target audience is not owner-confirmed.");if(!metrics.length)gaps.push("No dated performance metrics are recorded.");if(!events.length)gaps.push("No connected store events have been received.");if(!store?.public_data?.products?.length)gaps.push("No public product catalogue was extracted from the connected store.");if(!profile?.marketing_channels?.length)gaps.push("Marketing channels are not recorded.");
  const actions=[{priority:1,title:"Improve data coverage",action:gaps[0]||"Connect product, customer and campaign-level records so recommendations can become more specific.",reason:"Better evidence improves every downstream decision."},{priority:2,title:"Validate the primary audience",action:"Interview recent buyers or run a small message test with the proposed segment; record objections and buying triggers.",reason:"The current segment is a hypothesis unless supported by owner-entered or customer evidence."},{priority:3,title:"Run one measurable channel test",action:"Use the sample message and track qualified enquiries or purchases by channel before scaling.",reason:"Channel choice should be validated by conversion evidence, not assumptions."}];
@@ -48,8 +54,8 @@ export async function GET(request:Request){
 
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in to generate a Business Brain report."},{status:401});
- let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
- const businessId=text(body?.businessId);if(!/^[0-9a-f-]{36}$/i.test(businessId))return NextResponse.json({error:"Choose a valid business workspace."},{status:400});
+ let body:unknown;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
+ const businessId=text(body&&typeof body==="object"&&"businessId" in body?(body as {businessId:unknown}).businessId:"");if(!/^[0-9a-f-]{36}$/i.test(businessId))return NextResponse.json({error:"Choose a valid business workspace."},{status:400});
  const {data:business,error:businessError}=await supabase.from("businesses").select("id,name,business_type,description").eq("id",businessId).eq("owner_id",user.id).single();
  if(businessError||!business)return NextResponse.json({error:"Business workspace not found."},{status:404});
  const [profile,products,metrics,events,store,memories]=await Promise.all([
