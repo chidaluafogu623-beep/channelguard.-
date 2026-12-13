@@ -68,6 +68,8 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
  const verifiedRevenueEvents=storeEvents.filter(x=>x.amount!==null&&x.currency);
  const currencies=[...new Set(verifiedRevenueEvents.map(x=>x.currency).filter(Boolean))];
  const eventRevenue=currencies.length===1?verifiedRevenueEvents.reduce((sum,x)=>sum+Number(x.amount||0),0):null;
+ const salesTrend=currencies.length===1?[...verifiedRevenueEvents.reduce((map,item)=>{const key=item.occurred_at.slice(0,10);map.set(key,(map.get(key)||0)+Number(item.amount||0));return map;},new Map<string,number>()).entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-7):[];
+ const salesMax=Math.max(1,...salesTrend.map(([,value])=>value));
  const brainPrompt=(prompt:string)=>"/nexa?prompt="+encodeURIComponent(prompt);
  const field=(label:string,key:keyof Profile,placeholder:string)=><div className="auth-field"><label>{label}</label><textarea className="auth-input auth-textarea" rows={3} maxLength={2000} value={String(profile[key]??"")} placeholder={placeholder} onChange={e=>patch(key,e.target.value)}/></div>;
  return <div className="cg-brain-stack">
@@ -84,7 +86,7 @@ export function BusinessBrain({businessId,ownerId,businessName,initialProfile,in
     <article className="cg-overview-card"><span>Business facts</span><strong>{activeMemories.length}</strong><small>Saved context available to NEXA</small></article>
     <article className="cg-overview-card"><span>Store activity</span><strong>{storeEvents.length}</strong><small>Events received by ChannelGuard</small></article>
    </div>
-   <div className="cg-overview-chart"><div><b>Sales trend</b><small>Requires dated revenue records across multiple periods</small></div><div className="cg-overview-empty">{eventRevenue!==null?"Revenue has been received, but a trend chart needs dated historical sales totals.":"No verified sales trend yet. Connect your store or import dated metrics to populate this chart."}</div></div>
+   <div className="cg-overview-chart"><div><b>Sales trend</b><small>Requires dated revenue records across multiple periods</small></div>{salesTrend.length>=2?<svg viewBox="0 0 700 190" role="img" aria-label="Recorded daily sales trend" className="cg-overview-sales-chart">{salesTrend.map(([date,value],i)=>{const barHeight=Math.max(5,value/salesMax*130);return <g key={date}><rect x={24+i*96} y={145-barHeight} width="54" height={barHeight} rx="6" fill="#5B8DEF"/><text x={51+i*96} y="168" textAnchor="middle" fontSize="11" fill="currentColor">{date.slice(5)}</text></g>;})}</svg>:<div className="cg-overview-empty">A sales chart will appear when at least two dated revenue records are available. Connect your store to start building the trend.</div>}</div>
    <div className="cg-overview-actions"><a className="auth-submit" href="#store-connections">Connect a store</a><Link className="auth-submit" href="/growthpilot">Open Growth Autopilot</Link></div>
   </section>
 {error&&<p className="auth-message" role="alert">{error}</p>}
