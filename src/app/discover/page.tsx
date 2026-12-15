@@ -9,7 +9,7 @@ export default async function DiscoverPage(){
  const [products,listings,publicResult]=await Promise.all([
   supabase.from("business_products").select("id,name,description,product_type,price,currency,target_customer").eq("business_id",business.id).eq("status","active").order("updated_at",{ascending:false}),
   supabase.from("marketplace_listings").select("id,product_id,title,description,category,price,currency,status").eq("business_id",business.id).order("updated_at",{ascending:false}),
-  supabase.from("customer_network_public_listings").select("id,business_name,title,description,category,price,currency").order("id",{ascending:false}).limit(60)
+  supabase.from("marketplace_public_catalog").select("id,business_name,title,description,category,price,currency").order("id",{ascending:false}).limit(60)
  ]);
  const listingIds=(listings.data||[]).map(x=>x.id);
  const publicListings=(publicResult.data||[]).filter(x=>!listingIds.includes(x.id));
