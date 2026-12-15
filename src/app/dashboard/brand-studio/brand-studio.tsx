@@ -56,7 +56,7 @@ export function BrandStudio(){
  return <div style={{maxWidth:760,margin:"0 auto"}}>
   <div className="cg-overline">VANTORA · CREATIVE WORKSPACE</div>
   <h1>Brand Studio</h1>
-  <p className="cg-coming-description">Create branded campaign artwork in VANTORA's royal-blue identity. Finished PNG files are stored in your existing public media bucket.</p>
+  <p className="cg-coming-description">Create branded campaign artwork in VANTORA&apos;s royal-blue identity. Finished PNG files are stored in your existing public media bucket.</p>
   <section style={{marginTop:24,padding:22,borderRadius:18,border:"1px solid #34517f",background:"rgba(12,28,61,.75)"}}>
    <label style={{display:"block",fontWeight:700,marginBottom:8}}>Campaign theme</label>
    <select value={theme} onChange={e=>setTheme(e.target.value as Theme)} style={field}>
