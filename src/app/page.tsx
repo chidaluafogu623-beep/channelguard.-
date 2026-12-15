@@ -11,7 +11,7 @@ const features = [
 export default function Home() {
   return <main className="public-shell">
     <div className="public-container">
-      <header className="public-nav"><Brand /><nav><Link className="public-login" href="/login">Log in</Link><Link className="public-get-started" href="/signup">Get started</Link></nav></header>
+      <header className="public-nav"><Brand /><nav><Link className="public-login" href="/marketplace">Explore marketplace</Link><Link className="public-login" href="/login">Log in</Link><Link className="public-get-started" href="/signup">Get started</Link></nav></header>
       <section className="public-hero">
         <div className="public-hero-mark"><svg viewBox="0 0 48 48" width="64" height="64" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="#B9E8D2"/><path d="M24 10.5 35 15v8.2c0 7.2-4.6 12.3-11 15.1-6.4-2.8-11-7.9-11-15.1V15l11-4.5Z" stroke="#18372D" stroke-width="2.5" stroke-linejoin="round"/><path d="m18.7 23.8 3.5 3.5 7.2-7.4" stroke="#18372D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <p className="public-eyebrow"><span/> THE AI GROWTH OPERATOR FOR EVERY ONLINE BUSINESS</p>
